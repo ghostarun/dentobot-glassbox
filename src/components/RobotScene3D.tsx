@@ -22,7 +22,9 @@ import {
 } from 'lucide-react';
 import {
   ACTIVE_JOINTS,
+  COMMERCIAL_BURR_PROFILES_MM,
   CORE_MATH,
+  HARD_CLINICAL_OPENING_CAP_MM,
   HARDWARE_PROFILES,
   SCENARIO_PRESETS,
   STUDY_TEETH_DATA,
@@ -145,8 +147,10 @@ function lerpJointsInto(
 }
 
 function normalizeBurrPresetMm(mm: number): BurrLengthPresetMm {
-  if (mm >= 10.5) return 11;
-  if (mm >= 8.5) return 9;
+  if (mm >= 16.5) return 18;
+  if (mm >= 13.5) return 15;
+  if (mm >= 11.0) return 12;
+  if (mm >= 8.5) return 10;
   return 7;
 }
 
@@ -418,7 +422,7 @@ const AUTO_TOUR_BEATS: readonly AutoTourBeat[] = [
   {
     id: 'tour-fdi11',
     presetId: 'fdi_11',
-    shortTitle: 'FDI 11 · PASS',
+    shortTitle: 'FDI 11 · Synthetic Study',
     camera: 'overview',
     jawOpeningMm: 40.0,
     playTrajectory: false,
@@ -427,7 +431,7 @@ const AUTO_TOUR_BEATS: readonly AutoTourBeat[] = [
   {
     id: 'tour-fdi31',
     presetId: 'fdi_31',
-    shortTitle: 'FDI 31 · 0.088 mm Refusal',
+    shortTitle: 'FDI 31 · 0.088 mm Home Graze',
     camera: 'lipslab',
     jawOpeningMm: 40.0,
     playTrajectory: true,
@@ -436,7 +440,7 @@ const AUTO_TOUR_BEATS: readonly AutoTourBeat[] = [
   {
     id: 'tour-w744',
     presetId: 'w744_unlock',
-    shortTitle: 'W7.44 · 45 mm + P3 Sparks',
+    shortTitle: 'Sensitivity (> 40 mm Diag)',
     camera: 'oral',
     jawOpeningMm: 45.0,
     playTrajectory: true,
@@ -445,7 +449,7 @@ const AUTO_TOUR_BEATS: readonly AutoTourBeat[] = [
   {
     id: 'tour-fdi34',
     presetId: 'fdi_34',
-    shortTitle: 'FDI 34 · 10° Mesial Tilt',
+    shortTitle: 'FDI 34 · 10° Tilt Study',
     camera: 'overview',
     jawOpeningMm: 40.0,
     playTrajectory: false,
@@ -454,7 +458,7 @@ const AUTO_TOUR_BEATS: readonly AutoTourBeat[] = [
 ];
 
 const AUTO_TOUR_INTERVAL_MS = 6000;
-const BURR_LENGTH_OPTIONS: readonly BurrLengthPresetMm[] = [7, 9, 11];
+const BURR_LENGTH_OPTIONS: readonly BurrLengthPresetMm[] = COMMERCIAL_BURR_PROFILES_MM;
 
 function describeXrayDepth(mm: number): string {
   if (mm >= -44) return 'OptraGate Portal';
@@ -644,9 +648,9 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
     [hardwareProfile]
   );
 
-  // Compute live dynamic clearance & verdict across TMJ jaw opening, Hardware Co-Design profile, Burr length & J1..J5 jog
+  // Compute live dynamic clearance & verdict across TMJ jaw opening, Hardware Co-Design profile, 5 Tool Profiles & J1..J5 jog
   const liveSafetyState = useMemo(() => {
-    const isOverHardCeiling = jawOpeningMm > 46.0;
+    const isNonClinicalSensitivity = jawOpeningMm > HARD_CLINICAL_OPENING_CAP_MM;
     const hwLabel =
       hardwareProfile === 'v32_frustum'
         ? 'aerotor_stem'
@@ -654,13 +658,13 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
           ? 'pneumatic_spindle (-3mm)'
           : 'pneumatic_spindle-Copy';
 
-    if (isOverHardCeiling) {
+    if (jawOpeningMm > 48.0) {
       return {
         verdict: 'REFUSE' as const,
         clearanceMm: 0.0,
         baselineV31ClearanceMm: 0.0,
-        badge: `HARD CEILING VIOLATION · ${jawOpeningMm.toFixed(1)} mm > 46.0 mm`,
-        blockingPair: 'TMJ_clinical_opening_limit (46.0 mm max)',
+        badge: `NON-CLINICAL HYPER-EXTENSION · ${jawOpeningMm.toFixed(1)} mm > 40.0 mm CAP`,
+        blockingPair: 'TMJ_hard_clinical_opening_cap (40.0 mm max)',
         isCollision: true
       };
     }
@@ -774,17 +778,16 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
       };
     }
 
-    // 2. FDI 11 — Upper Right Central Incisor (10.21 mm canal depth requires 11 mm burr to clear crown collet)
+    // 2. FDI 11 — Upper Right Central Incisor (Synthetic Geometry Study across 7/10/12/15/18 mm commercial tool profiles)
     if (fdi === '11') {
       const lipBase = 1.673 + Math.min(0, jawOpeningMm - 40.0) * 0.075 + Math.max(0, jawOpeningMm - 40.0) * 0.03;
       const lipClr = Math.max(0.0, lipBase + hwGainMm * 0.55);
-      // Short-burr crown collet truncation check (6.25 / 10.21 mm with 7 mm burr)
       const colletBonus = hardwareProfile === 'v32_frustum' ? 0.22 : hardwareProfile === 'v31_minus3mm' ? 0.15 : 0.0;
       const colletClr =
-        burrLengthMm === 7
+        burrLengthMm <= 7
           ? 0.42 + colletBonus
-          : burrLengthMm === 9
-            ? 0.89 + colletBonus
+          : burrLengthMm <= 10
+            ? 1.18 + colletBonus
             : 2.25 + colletBonus;
       const effClr = Math.max(0.0, Math.min(lipClr, colletClr));
 
@@ -793,12 +796,12 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
         return {
           verdict: 'REFUSE' as const,
           clearanceMm: effClr,
-          baselineV31ClearanceMm: Math.min(lipBase, burrLengthMm === 11 ? 2.25 : 0.42),
+          baselineV31ClearanceMm: Math.min(lipBase, burrLengthMm >= 12 ? 2.25 : 0.42),
           badge: isColletHit
-            ? `COLLET REFUSAL (${burrLengthMm}mm BURR) · ${effClr.toFixed(3)} mm < 1.000 mm`
+            ? `COLLET REFUSAL (${burrLengthMm} mm TOOL) · ${effClr.toFixed(3)} mm < 1.000 mm`
             : `APERTURE TIGHT REFUSAL · ${effClr.toFixed(3)} mm < 1.000 mm`,
           blockingPair: isColletHit
-            ? `${hwLabel} (collet) ↔ crown_fdi_11 (needs 11 mm burr)`
+            ? `${hwLabel} (collet) ↔ crown_fdi_11 (synthetic geometry)`
             : `${hwLabel} ↔ dentobot_mouth_barrier_lip_slab`,
           isCollision: true
         };
@@ -807,21 +810,19 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
         verdict: 'PASS' as const,
         clearanceMm: effClr,
         baselineV31ClearanceMm: Math.min(lipBase, 1.673),
-        badge:
-          hardwareProfile === 'v31_frozen' && burrLengthMm === 11
-            ? activePreset.badgeText
-            : `CO-DESIGN PASS · ${effClr.toFixed(3)} mm (${burrLengthMm} mm BURR)`,
+        badge: isNonClinicalSensitivity
+          ? `NON-CLINICAL SENSITIVITY (> 40 mm) · ${effClr.toFixed(3)} mm (${burrLengthMm} mm TOOL)`
+          : `SYNTHETIC STUDY PASS · ${effClr.toFixed(3)} mm (${burrLengthMm} mm TOOL)`,
         blockingPair: null,
         isCollision: false
       };
     }
 
-    // 3. FDI 14 — Upper Right First Premolar (DB-06 fix: live dynamic TMJ clearance curve + Co-Design morph!)
+    // 3. FDI 14 — Upper Right First Premolar (Synthetic Geometry Benchmark)
     if (fdi === '14') {
-      // Calibrated: 0.780 mm @ 40.0 mm (9 mm baseline burr), 0.912 mm @ 45.0 mm, 0.384 mm @ 25.0 mm
       const slope14 = 0.0264;
       const v31Base = Math.max(0.0, 0.78 + (jawOpeningMm - 40.0) * slope14);
-      const burrDelta = (burrLengthMm - 9) * 0.13;
+      const burrDelta = (burrLengthMm - 10) * 0.11;
       const effClr = Math.max(0.0, v31Base + hwGainMm + burrDelta);
 
       if (effClr < 1.0) {
@@ -830,7 +831,7 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
           verdict: 'REFUSE' as const,
           clearanceMm: effClr,
           baselineV31ClearanceMm: v31Base,
-          badge: `FAIL-CLOSED REFUSAL · ${effClr.toFixed(3)} mm (${deficit.toFixed(3)} mm DEFICIT)`,
+          badge: `SYNTHETIC REFUSAL · ${effClr.toFixed(3)} mm (${deficit.toFixed(3)} mm DEFICIT)`,
           blockingPair: `${hwLabel} ↔ dentobot_mouth_barrier_lip_slab`,
           isCollision: true
         };
@@ -839,72 +840,62 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
         verdict: 'PASS' as const,
         clearanceMm: effClr,
         baselineV31ClearanceMm: v31Base,
-        badge: `CO-DESIGN UNLOCK · ${effClr.toFixed(3)} mm (${activeHwMeta.shortLabel.toUpperCase()})`,
+        badge: isNonClinicalSensitivity
+          ? `NON-CLINICAL SENSITIVITY (> 40 mm) · ${effClr.toFixed(3)} mm`
+          : `SYNTHETIC CLEAR · ${effClr.toFixed(3)} mm (${burrLengthMm} mm TOOL)`,
         blockingPair: null,
         isCollision: false
       };
     }
 
-    // 4. FDI 31 — Lower Left Central Incisor (0.088 mm @ 40 mm -> 1.812 mm lip_slab @ 45 mm; 8.31 mm canal needs >= 9 mm burr)
+    // 4. FDI 31 — Historical 0.088 mm Home-pose lip_slab graze (0.912 mm clearance @ 40 mm; PE/EN/TG +7.93..+9.89 mm)
     if (fdi === '31') {
-      const slope31 = (1.812 - 0.088) / 5.0;
-      const v31LipBase = Math.max(0.0, 0.088 + (jawOpeningMm - 40.0) * slope31);
-      const burrDelta = (burrLengthMm - 7) * 0.13;
+      const slope31 = (1.812 - 0.912) / 5.0;
+      const v31LipBase = Math.max(0.0, 0.912 + (jawOpeningMm - 40.0) * slope31);
+      const burrDelta = (burrLengthMm - 7) * 0.1;
       const lipClr = Math.max(0.0, v31LipBase + hwGainMm + burrDelta);
 
       if (lipClr < 1.0) {
+        const grazeMm = Math.max(0.0, 1.0 - lipClr);
         return {
           verdict: 'REFUSE' as const,
           clearanceMm: lipClr,
           baselineV31ClearanceMm: v31LipBase,
-          badge: `FAIL-CLOSED REFUSAL · ${lipClr.toFixed(3)} mm < 1.000 mm`,
-          blockingPair: `${hwLabel} ↔ dentobot_mouth_barrier_lip_slab`,
+          badge: `FAIL-CLOSED REFUSAL · ${grazeMm.toFixed(3)} mm HOME GRAZE`,
+          blockingPair: `${hwLabel} ↔ dentobot_mouth_barrier_lip_slab (Home @ 16.2 mm)`,
           isCollision: true
         };
       }
 
-      // On fdi_31_w744 preset with 7 mm burr in v31_frozen, reflect the isolated 7 mm collet truncation until 9/11 mm or morphed housing is selected
-      if (activePreset.id === 'fdi_31_w744' && hardwareProfile === 'v31_frozen' && burrLengthMm < 9) {
+      if (activePreset.id === 'fdi_31_w744' && hardwareProfile === 'v31_frozen' && burrLengthMm < 10) {
         return {
           verdict: 'REFUSE' as const,
           clearanceMm: lipClr,
           baselineV31ClearanceMm: v31LipBase,
-          badge: `LIP-SLAB CLEAR (${lipClr.toFixed(3)} mm) · SWITCH TO 9 mm BURR`,
-          blockingPair: 'pneumatic_spindle-Copy (collet) ↔ crown_fdi_31 (6.75 / 8.31 mm)',
+          badge: `NON-CLINICAL DIAG (> 40 mm) · 7 mm COLLET CONTACT`,
+          blockingPair: 'pneumatic_spindle-Copy (collet) ↔ crown_fdi_31 (synthetic)',
           isCollision: true
-        };
-      }
-
-      if (hardwareProfile !== 'v31_frozen' || burrLengthMm >= 9) {
-        return {
-          verdict: 'PASS' as const,
-          clearanceMm: lipClr,
-          baselineV31ClearanceMm: v31LipBase,
-          badge:
-            hardwareProfile !== 'v31_frozen'
-              ? `CO-DESIGN PASS · ${lipClr.toFixed(3)} mm @ ${jawOpeningMm.toFixed(1)} mm (${burrLengthMm}mm BURR)`
-              : `W7.44 + ${burrLengthMm} mm BURR PASS · ${lipClr.toFixed(3)} mm`,
-          blockingPair: null,
-          isCollision: false
         };
       }
 
       return {
-        verdict: 'UNLOCK' as const,
+        verdict: isNonClinicalSensitivity ? ('UNLOCK' as const) : ('PASS' as const),
         clearanceMm: lipClr,
         baselineV31ClearanceMm: v31LipBase,
-        badge: `45 mm PRE-ENTRY CLEAR (${lipClr.toFixed(3)} mm) · 9 mm BURR REQ.`,
+        badge: isNonClinicalSensitivity
+          ? `NON-CLINICAL SENSITIVITY (> 40 mm CAP) · ${lipClr.toFixed(3)} mm`
+          : `SYNTHETIC CLEAR · ${lipClr.toFixed(3)} mm @ 40.0 mm (${burrLengthMm} mm TOOL)`,
         blockingPair: null,
         isCollision: false
       };
     }
 
-    // 5. Mandibular W7.44 teeth: FDI 34 (1.156 mm @ 45 mm), FDI 42 (1.791 mm @ 45 mm), FDI 44 (1.565 mm @ 45 mm)
+    // 5. Mandibular synthetic benchmarks (distinct per-tooth 40.0 mm baselines — zero 0.088 mm cloning!)
+    const base40Mm = fdi === '34' ? 0.359 : fdi === '44' ? 0.58 : 0.62;
     const target45Mm = fdi === '34' ? 1.156 : fdi === '44' ? 1.565 : 1.791;
-    const survivors45 = fdi === '42' ? 28 : 12;
-    const slopeLower = (target45Mm - 0.088) / 5.0;
-    const v31Base = Math.max(0.0, 0.088 + (jawOpeningMm - 40.0) * slopeLower);
-    const burrDelta = (burrLengthMm - 7) * 0.13;
+    const slopeLower = (target45Mm - base40Mm) / 5.0;
+    const v31Base = Math.max(0.0, base40Mm + (jawOpeningMm - 40.0) * slopeLower);
+    const burrDelta = (burrLengthMm - 7) * 0.1;
     const effClr = Math.max(0.0, v31Base + hwGainMm + burrDelta);
 
     if (effClr < 1.0) {
@@ -912,18 +903,18 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
         verdict: 'REFUSE' as const,
         clearanceMm: effClr,
         baselineV31ClearanceMm: v31Base,
-        badge: `FAIL-CLOSED REFUSAL · ${effClr.toFixed(3)} mm < 1.000 mm`,
+        badge: `SYNTHETIC REFUSAL · ${effClr.toFixed(3)} mm < 1.000 mm`,
         blockingPair: `${hwLabel} ↔ dentobot_mouth_barrier_lip_slab`,
         isCollision: true
       };
     }
 
-    if (hardwareProfile !== 'v31_frozen') {
+    if (!isNonClinicalSensitivity) {
       return {
         verdict: 'PASS' as const,
         clearanceMm: effClr,
         baselineV31ClearanceMm: v31Base,
-        badge: `CO-DESIGN PASS · ${effClr.toFixed(3)} mm @ ${jawOpeningMm.toFixed(1)} mm`,
+        badge: `SYNTHETIC CLEAR · ${effClr.toFixed(3)} mm @ ${jawOpeningMm.toFixed(1)} mm (${burrLengthMm} mm TOOL)`,
         blockingPair: null,
         isCollision: false
       };
@@ -933,7 +924,7 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
       verdict: 'UNLOCK' as const,
       clearanceMm: effClr,
       baselineV31ClearanceMm: v31Base,
-      badge: `W7.44 STUDY UNLOCK · ${effClr.toFixed(3)} mm (${survivors45} SURVIVORS)`,
+      badge: `NON-CLINICAL SENSITIVITY (> 40 mm CAP) · ${effClr.toFixed(3)} mm`,
       blockingPair: null,
       isCollision: false
     };
@@ -2787,9 +2778,9 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
         </div>
 
         <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
-            <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-secondary)', fontWeight: 600 }}>
-              BURR:
+          <div style={{ display: 'flex', alignItems: 'center', gap: 4, flexWrap: 'wrap' }}>
+            <span className="mono" style={{ fontSize: 10.5, color: 'var(--cyan)', fontWeight: 700 }}>
+              TOOL PROFILE (5/5):
             </span>
             {BURR_LENGTH_OPTIONS.map((len) => (
               <button
@@ -2801,15 +2792,22 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
                   stopAutoTour();
                   setBurrLengthMm(len);
                 }}
-                title={`Set surgical burr protruding length to ${len}.0 mm`}
+                title={`Commercial tool profile ${len}.0 mm · Live-verified < 0.001 mm MoveIt2 /compute_fk parity`}
               >
                 <span className="mono">{len} mm</span>
               </button>
             ))}
+            <span
+              className="status-badge emerald"
+              style={{ padding: '3px 8px', fontSize: 10 }}
+              title="5/5 commercial tool profiles live-verified <= 7.7e-8 mm MoveIt2 /compute_fk parity (~5.5 s automated switch)"
+            >
+              FK Parity &lt; 0.001 mm
+            </span>
           </div>
 
           {Math.abs(clearanceGainVsV31) > 0.005 && (
-            <span className="status-badge emerald" style={{ padding: '3px 9px', fontSize: 10 }}>
+            <span className="status-badge cyan" style={{ padding: '3px 9px', fontSize: 10 }}>
               v3.1 {liveSafetyState.baselineV31ClearanceMm.toFixed(3)} mm →{' '}
               {liveSafetyState.clearanceMm.toFixed(3)} mm (
               {clearanceGainVsV31 >= 0 ? '+' : ''}
@@ -2871,6 +2869,16 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
               )}
               <span>{liveSafetyState.badge}</span>
             </div>
+
+            {activePreset.fdi && (
+              <div
+                className="status-badge amber"
+                style={{ width: 'fit-content', fontSize: 10, padding: '3px 8px' }}
+                title="Dentist-defined trajectories and clinical validation are pending"
+              >
+                SYNTHETIC ENGINEERING STUDY · NOT CLINICAL VALIDATION
+              </div>
+            )}
 
             {autoTour && (
               <div
@@ -3187,9 +3195,9 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
                   fontSize: 11.5,
                   fontWeight: 600,
                   color:
-                    jawOpeningMm > 46
+                    jawOpeningMm > 45
                       ? 'var(--crimson)'
-                      : jawOpeningMm > 40
+                      : jawOpeningMm > HARD_CLINICAL_OPENING_CAP_MM
                         ? 'var(--amber)'
                         : 'var(--cyan)'
                 }}
@@ -3205,18 +3213,22 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
               <span style={{ color: 'var(--text-secondary)' }}>TMJ Jaw Opening</span>
               <span
                 className="mono"
-                style={{ color: jawOpeningMm > 46 ? 'var(--crimson)' : 'var(--text-primary)', fontWeight: 600 }}
+                style={{
+                  color:
+                    jawOpeningMm > HARD_CLINICAL_OPENING_CAP_MM
+                      ? 'var(--amber)'
+                      : 'var(--text-primary)',
+                  fontWeight: 600
+                }}
               >
                 {jawOpeningMm.toFixed(1)} mm{' '}
                 {jawOpeningMm === 0
                   ? '(Closed)'
                   : jawOpeningMm === 40
-                    ? '(Locked)'
-                    : jawOpeningMm > 46
-                      ? '(>46 Max!)'
-                      : jawOpeningMm < 40
-                        ? '(<40 Tight)'
-                        : '(Study)'}
+                    ? '(Hard Cap)'
+                    : jawOpeningMm > HARD_CLINICAL_OPENING_CAP_MM
+                      ? '(Non-Clinical)'
+                      : '(< 40 Cap)'}
               </span>
             </div>
             <input
@@ -3243,8 +3255,8 @@ export const RobotScene3D: React.FC<RobotScene3DProps> = ({
               }}
             >
               <span>0 closed</span>
-              <span style={{ color: 'var(--cyan)' }}>40 locked</span>
-              <span style={{ color: 'var(--emerald)' }}>45 W7.44</span>
+              <span style={{ color: 'var(--cyan)' }}>40 hard cap</span>
+              <span style={{ color: 'var(--amber)' }}>&gt;40 non-clinical</span>
               <span style={{ color: 'var(--crimson)' }}>50</span>
             </div>
           </div>

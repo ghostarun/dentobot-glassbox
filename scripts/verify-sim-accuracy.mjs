@@ -671,18 +671,53 @@ try {
     `ivoryMuted=${ivoryMutedContrast.toFixed(2)}:1 blueprintMuted=${blueprintMutedContrast.toFixed(2)}:1`
   );
 
-  // DB-02: Strict mathematical identity minClearanceMm + deficitMm === floorMm across ALL refusal presets
+  // DB-02 (Ground-Truth Reconciled): minClearanceMm + deficitMm === floorMm across ALL refusal presets;
+  // FDI 31 Home graze = 0.088 mm (0.912 mm clearance) & NEVER cloned across FDI 34/42/44!
   const refusalPresets = DATA.ALL_SCENARIO_PRESETS.filter((p) => p.deficitMm !== null);
   const allDeficitsConsistent =
     refusalPresets.length >= 5 &&
     refusalPresets.every((p) => Math.abs(p.minClearanceMm + p.deficitMm - p.floorMm) < 1e-6);
   const fdi31Preset = DATA.findScenarioPreset('fdi_31');
+  const fdi34Preset = DATA.findScenarioPreset('fdi_34');
+  const fdi42Preset40 = DATA.findScenarioPreset('fdi_42_40mm');
+  const fdi44Preset40 = DATA.findScenarioPreset('fdi_44_40mm');
+  const noCloned088 =
+    Math.abs(fdi34Preset.deficitMm - 0.088) > 1e-3 &&
+    Math.abs(fdi42Preset40.deficitMm - 0.088) > 1e-3 &&
+    Math.abs(fdi44Preset40.deficitMm - 0.088) > 1e-3;
   assertCheck(
-    'DB-02 minClearanceMm + deficitMm === floorMm (1.000 mm) across all refusal presets',
+    'DB-02 ground-truth FDI 31 Home graze (0.912 clr + 0.088 graze = 1.000 mm) & zero 0.088 mm cloning',
     allDeficitsConsistent &&
-      Math.abs(fdi31Preset.minClearanceMm - 0.088) < 1e-6 &&
-      Math.abs(fdi31Preset.deficitMm - 0.912) < 1e-6,
-    `checked=${refusalPresets.length} fdi31=(${fdi31Preset.minClearanceMm}+${fdi31Preset.deficitMm}=${(fdi31Preset.minClearanceMm + fdi31Preset.deficitMm).toFixed(3)}mm)`
+      Math.abs(fdi31Preset.minClearanceMm - 0.912) < 1e-6 &&
+      Math.abs(fdi31Preset.deficitMm - 0.088) < 1e-6 &&
+      noCloned088,
+    `checked=${refusalPresets.length} fdi31=(${fdi31Preset.minClearanceMm}+${fdi31Preset.deficitMm}=1.000mm) noClone=${noCloned088}`
+  );
+
+  // Weekly Companion & Ground-Truth Sync Checks (5 commercial tools, 40.0 mm hard cap, zero LOC slop, drift refusal)
+  const appSrc = fs.readFileSync(path.join(rootDir, 'src/App.tsx'), 'utf8');
+  const hubSrc = fs.readFileSync(path.join(rootDir, 'src/labs/ExplorableLabHub.tsx'), 'utf8');
+  const molarSrc = fs.readFileSync(path.join(rootDir, 'src/labs/MolarMisalignmentViewer.tsx'), 'utf8');
+  const keynoteSrc = fs.readFileSync(path.join(rootDir, 'src/components/KeynoteMode.tsx'), 'utf8');
+  const expectedTools = [7, 10, 12, 15, 18];
+  const toolsOk =
+    Array.isArray(DATA.COMMERCIAL_BURR_PROFILES_MM) &&
+    DATA.COMMERCIAL_BURR_PROFILES_MM.length === 5 &&
+    expectedTools.every((v, idx) => DATA.COMMERCIAL_BURR_PROFILES_MM[idx] === v);
+  const slidesAligned =
+    hubSrc.includes('Slide 3–4 · Reg &amp; Drift') &&
+    hubSrc.includes('Slide 5 · Monte Carlo') &&
+    hubSrc.includes('Slide 7 · Guard &amp; 5 Tools');
+  assertCheck(
+    'Weekly Companion sync: 5 tools (7–18 mm), 40.0 mm cap, 11-slide pills (3-4/5/7), Lab Companion default & drift refusal',
+    toolsOk &&
+      slidesAligned &&
+      DATA.HARD_CLINICAL_OPENING_CAP_MM === 40.0 &&
+      appSrc.includes("useState<AppMode>('labs')") &&
+      molarSrc.includes('AUTO-REFUSE — OPENING DRIFT > 1.00 mm') &&
+      !keynoteSrc.includes('800,000 Lines') &&
+      !keynoteSrc.includes('0.000000 mm'),
+    `tools=[${DATA.COMMERCIAL_BURR_PROFILES_MM.join(',')}] cap=${DATA.HARD_CLINICAL_OPENING_CAP_MM}mm slides11=${slidesAligned}`
   );
 
   // DB-03: Dynamic lower-arch seat calibration across 25..50 mm TMJ angles (0.000 mm gap at 45.0 mm w744_unlock!)

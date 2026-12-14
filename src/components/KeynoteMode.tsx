@@ -26,12 +26,10 @@ import {
   ARCHITECTURE_NODES,
   CLINICAL_WORKFLOW_STEPS,
   COMMISSIONING_STAGES,
-  COMMIT_VELOCITY,
   ICEBERG_METRICS,
   KEYNOTE_ACTS,
   SCENARIO_PRESETS,
-  STUDY_TEETH_DATA,
-  SUBSYSTEM_FOOTPRINT
+  STUDY_TEETH_DATA
 } from '../data/dentobotData';
 import { OpeningImpactComparator, type InspectPresetOptions } from './OpeningImpactComparator';
 import type { SceneExternalOverride } from './RobotScene3D';
@@ -167,9 +165,9 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
 
   return (
     <main className="keynote-container">
-      {/* ACT 1 — HERO & THE INVISIBLE ICEBERG */}
+      {/* ACT 1 — VERIFIED PHYSICAL ACCURACY & SAFETY BOUNDS */}
       {activeAct === 0 && (
-        <section className="act-fade" aria-label="Act 1: Hero and The Invisible Iceberg">
+        <section className="act-fade" aria-label="Act 1: Verified Physical Accuracy and Safety Bounds">
           <div className="hero-banner">
             <img
               src="/images/dentobot-hero.jpg"
@@ -181,48 +179,47 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 8, marginBottom: 16 }}>
                 <span className="status-badge cyan">
                   <span className="pulse-dot" style={{ background: 'var(--cyan)' }} />
-                  ACT 01 · THE INVISIBLE ICEBERG
+                  ACTIVE POC · 3D SLICER 5.10 + ROS 2
                 </span>
                 <span className="status-badge amber">
                   <Lock size={11} />
-                  allow_trajectory_execution: False
+                  SimBus Verified · Physical Arming Locked (STEP10B=False)
                 </span>
               </div>
 
               <h1 className="keynote-h1">
-                5 Servos on a Bench.
+                Verified Kinematics, Collision Geometry
                 <br />
-                800,000 Lines of Safety Beneath.
+                &amp; Fail-Closed Safety Bounds.
               </h1>
 
               <p className="keynote-lead">
-                A surgical robot is not a set of motors that happens to have a GUI — it is verifiable software
-                intelligence that governs physical geometry down to{' '}
-                <span className="mono" style={{ color: '#FB7185', fontWeight: 700 }}>
-                  0.088 mm
-                </span>{' '}
-                before a single actuator is ever energized.
+                Interactive verification companion for DentoBot&apos;s 5-DOF <span className="mono">R-P-P-R-R</span>{' '}
+                arm: <span className="mono" style={{ color: '#38BDF8', fontWeight: 700 }}>&lt; 0.001 mm</span> FK parity
+                across all 5 commercial tool profiles (<span className="mono">7 / 10 / 12 / 15 / 18 mm</span>),{' '}
+                <span className="mono" style={{ color: '#34D399', fontWeight: 700 }}>1.000 mm</span> immutable C++ guard
+                floor, and automatic refusal on <span className="mono">&gt; 1.00 mm</span> opening drift.
               </p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 12, marginTop: 26 }}>
-                <button type="button" className="btn-primary" onClick={() => onSelectAct(2)}>
-                  <Cuboid size={16} />
-                  Launch Live 3D Glass-Box
+                <button type="button" className="btn-primary" onClick={onEnterLabs}>
+                  <FlaskConical size={16} />
+                  Open Lab Companion Mode
                   <ArrowRight size={15} />
                 </button>
-                <button type="button" className="btn-ghost" onClick={() => onSelectAct(1)}>
-                  Walk Steps 0–10 Clinical Pipeline
-                  <ChevronRight size={15} />
+                <button type="button" className="btn-ghost" onClick={() => onSelectAct(2)}>
+                  <Cuboid size={15} />
+                  3D URDF v3.1 &amp; 5 Tool Profiles
                 </button>
-                <button type="button" className="btn-ghost" onClick={onEnterLabs}>
-                  <FlaskConical size={15} />
-                  Explorable Algorithm Lab
+                <button type="button" className="btn-ghost" onClick={() => onSelectAct(1)}>
+                  Walk Steps 0–10 Engineering Pipeline
+                  <ChevronRight size={15} />
                 </button>
               </div>
             </div>
           </div>
 
-          {/* Animated Verified Metrics Strip */}
+          {/* Physical Accuracy & Verification Bounds Strip */}
           <div className="metrics-grid">
             {ICEBERG_METRICS.map((m) => {
               const color =
@@ -254,7 +251,7 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
             })}
           </div>
 
-          {/* Commit Velocity + Codebase Iceberg Split */}
+          {/* Verification Scope & Runtime Separation Split */}
           <div
             style={{
               display: 'grid',
@@ -263,107 +260,65 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
               marginTop: 20
             }}
           >
-            {/* Velocity Bars */}
             <div className="glass-panel" style={{ padding: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <div>
-                  <div className="mono" style={{ fontSize: 11, color: 'var(--cyan)', letterSpacing: '0.08em', fontWeight: 700 }}>
-                    VERIFIED GIT VELOCITY · 24 JUL – 10 DEC 2026
+                  <div className="mono" style={{ fontSize: 11, color: 'var(--emerald)', letterSpacing: '0.08em', fontWeight: 700 }}>
+                    SCOPED NUMERIC PARITY RECEIPTS
                   </div>
                   <div style={{ fontSize: 17, fontWeight: 700, marginTop: 4, color: 'var(--text-primary)' }}>
-                    3,882 Commits in 4.5 Months
+                    Verified Host &amp; SimBus Bounds
                   </div>
                 </div>
-                <span className="status-badge emerald">Peak: 1,720 / Oct</span>
+                <span className="status-badge emerald">75/75 Live Stress (85 min)</span>
               </div>
-
-              <div
-                style={{
-                  display: 'grid',
-                  gridTemplateColumns: 'repeat(6, 1fr)',
-                  gap: 10,
-                  alignItems: 'end',
-                  height: 145,
-                  paddingTop: 12
-                }}
-              >
-                {COMMIT_VELOCITY.map((item) => {
-                  const pct = Math.max(8, (item.commits / 1720) * 100);
-                  return (
-                    <div
-                      key={item.month}
-                      style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', height: '100%', justifyContent: 'flex-end', gap: 6 }}
-                    >
-                      <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-secondary)', fontWeight: 600 }}>
-                        {item.commits.toLocaleString()}
-                      </span>
-                      <div
-                        style={{
-                          width: '100%',
-                          height: `${pct}%`,
-                          borderRadius: '8px 8px 4px 4px',
-                          background:
-                            item.commits > 1000
-                              ? 'var(--cyan)'
-                              : 'var(--cyan-soft)',
-                          border: '1px solid var(--border-glow)'
-                        }}
-                      />
-                      <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)' }}>
-                        {item.month}
-                      </span>
-                    </div>
-                  );
-                })}
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 9, fontSize: 13, color: 'var(--text-secondary)' }}>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 6 }}>
+                  <span>MoveIt2 <span className="mono">/compute_fk</span> (5/5 tools: 7–18 mm)</span>
+                  <strong className="mono" style={{ color: 'var(--cyan)' }}>&lt;= 7.7e-8 mm</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 6 }}>
+                  <span>C++ FCL Collision Guard Parity (1.000 mm floor)</span>
+                  <strong className="mono" style={{ color: 'var(--emerald)' }}>~1e-14 mm</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 6 }}>
+                  <span>3-PID Save-Close-Reopen Determinism</span>
+                  <strong className="mono" style={{ color: 'var(--emerald)' }}>1.4e-14 mm</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between', borderBottom: '1px solid var(--border-subtle)', paddingBottom: 6 }}>
+                  <span>3D Opened-Jaw Fiducial Pick (Template OFF)</span>
+                  <strong className="mono" style={{ color: 'var(--cyan)' }}>&lt;= 0.027 mm</strong>
+                </div>
+                <div style={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <span>50 Hz Unified RealBus TCP Tube + Async FCL</span>
+                  <strong className="mono" style={{ color: 'var(--emerald)' }}>&lt;= 0.50 mm</strong>
+                </div>
               </div>
             </div>
 
-            {/* Subsystem Footprint */}
             <div className="glass-panel" style={{ padding: 24 }}>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 16 }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
                 <div>
-                  <div className="mono" style={{ fontSize: 11, color: 'var(--emerald)', letterSpacing: '0.08em', fontWeight: 700 }}>
-                    VERIFICATION-HEAVY ARCHITECTURE
+                  <div className="mono" style={{ fontSize: 11, color: 'var(--amber)', letterSpacing: '0.08em', fontWeight: 700 }}>
+                    EXPLICIT ENGINEERING BOUNDARIES
                   </div>
                   <div style={{ fontSize: 17, fontWeight: 700, marginTop: 4, color: 'var(--text-primary)' }}>
-                    1,045,389 Total Tracked Lines
+                    What Is Verified vs Pending
                   </div>
                 </div>
-                <span className="status-badge cyan">976 GUI Controls Locked</span>
+                <span className="status-badge amber">Zero Overclaims</span>
               </div>
-
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-                {SUBSYSTEM_FOOTPRINT.map((sub) => {
-                  const pct = (sub.lines / 400000) * 100;
-                  return (
-                    <div key={sub.name}>
-                      <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 12, marginBottom: 4 }}>
-                        <span style={{ color: 'var(--text-primary)', fontWeight: 600 }}>{sub.name}</span>
-                        <span className="mono" style={{ color: 'var(--text-secondary)', fontSize: 11 }}>
-                          {sub.lines.toLocaleString()} LOC · {sub.files} files
-                        </span>
-                      </div>
-                      <div
-                        style={{
-                          height: 7,
-                          borderRadius: 999,
-                          background: 'var(--border-subtle)',
-                          overflow: 'hidden'
-                        }}
-                      >
-                        <div
-                          style={{
-                            width: `${Math.min(100, pct)}%`,
-                            height: '100%',
-                            borderRadius: 999,
-                            background: sub.color
-                          }}
-                        />
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
+              <ul style={{ margin: 0, paddingLeft: 18, display: 'flex', flexDirection: 'column', gap: 9, fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+                <li>
+                  <strong style={{ color: 'var(--text-primary)' }}>Synthetic Trajectories Only:</strong> All tooth geometry studies are engineering stress tests — zero clinical reachability claims until dentist-defined trajectories &amp; validation complete.
+                </li>
+                <li>
+                  <strong style={{ color: 'var(--text-primary)' }}>Active PoC vs Prototype:</strong> Active PoC runs on <span className="mono">3D Slicer 5.10 + slicer_ros2</span>; standalone <span className="mono">DentoStudio</span> is an isolated parallel post-PoC evaluation branch.
+                </li>
+                <li>
+                  <strong style={{ color: 'var(--text-primary)' }}>Hardware Quarantine:</strong> Software-verified on SimBus with read-only <span className="mono">OBSERVE</span>; physical bench commissioning pending (<span className="mono">STEP10B=False</span> locked in build).
+                </li>
+              </ul>
             </div>
           </div>
         </section>
@@ -375,10 +330,11 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
           <div className="act-eyebrow">
             <Layers size={14} /> ACT 02 · END-TO-END CLINICAL WORKFLOW (STEPS 0 → 10)
           </div>
-          <h2 className="keynote-h2">Eleven Hard-Gated Clinical Stages. Zero Silent Fallbacks.</h2>
+          <h2 className="keynote-h2">Eleven Hard-Gated Engineering Stages. Zero Silent Fallbacks.</h2>
           <p className="keynote-lead">
-            DentoStudio overlays a clean 6-stage clinician rail directly atop the 11-step engineering workflow. Click any
-            stage below to inspect its exact inputs, mathematical invariants, and fail-closed safety guards.
+            Active PoC runs on <span className="mono">3D Slicer 5.10 + slicer_ros2</span> with Template DEFAULT OFF
+            (<span className="mono">4A → 5C → 6</span>), hard <span className="mono">40.0 mm</span> opening cap, and
+            automatic refusal on <span className="mono">&gt; 1.00 mm</span> opening drift. Click any stage below to inspect.
           </p>
 
           {/* Clickable 11-Stage Horizontal Rail */}
@@ -540,15 +496,16 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
           <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'flex-end', gap: 16, marginBottom: 18 }}>
             <div>
               <div className="act-eyebrow">
-                <Cuboid size={14} /> ACT 03 · LIVE 3D GLASS-BOX THEATRE &amp; CO-DESIGN MORPHING
+                <Cuboid size={14} /> ACT 03 · 3D URDF v3.1 KINEMATICS &amp; 5 COMMERCIAL TOOL PROFILES
               </div>
               <h2 className="keynote-h2" style={{ marginBottom: 6 }}>
-                Why a 0.088 mm Refusal Is Our Proudest Result.
+                Live 5-DOF URDF Kinematics &amp; Fail-Closed Guard Geometry.
               </h2>
               <p className="keynote-lead" style={{ fontSize: 15 }}>
-                Driven directly by DentoBot’s real URDF serial chain (<span className="mono">R-P-P-R-R</span>). Click any story
-                beat, morph live between <span className="mono">v3.1 Frozen</span>, <span className="mono">Housing −3 mm</span>, and{' '}
-                <span className="mono">v3.2 Tapered Frustum</span> (<span className="mono">7/9/11 mm</span> burrs), or drag TMJ jaw opening.
+                Driven directly by DentoBot’s URDF v3.1 serial chain (<span className="mono">R-P-P-R-R</span>). Switch
+                across all 5 commercial tool profiles (<span className="mono">7 / 10 / 12 / 15 / 18 mm</span>,{' '}
+                <span className="mono">&lt; 0.001 mm</span> MoveIt2 FK parity), jog J1–J5, or inspect synthetic
+                geometry studies (not clinical reachability).
               </p>
             </div>
           </div>
@@ -898,32 +855,31 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
       {activeAct === 4 && (
         <section className="act-fade" aria-label="Act 5: 6-Tooth Parity and C0-C11 Commissioning">
           <div className="act-eyebrow">
-            <CheckCircle2 size={14} /> ACT 05 · 0.000000 mm PARITY &amp; C0–C11 COMMISSIONING
+            <CheckCircle2 size={14} /> ACT 05 · SCOPED VERIFICATION PARITY &amp; C0–C11 LADDER
           </div>
-          <h2 className="keynote-h2">Six Study Teeth. Twelve Hardware Readiness Gates.</h2>
+          <h2 className="keynote-h2">Scoped Numeric Parity &amp; SimBus-Verified Readiness Gates.</h2>
           <p className="keynote-lead">
-            Every golden case tooth achieves{' '}
-            <span className="mono" style={{ color: 'var(--cyan)', fontWeight: 600 }}>0.000000 mm</span> native-to-host
-            receipt parity. Toggle between locked <span className="mono">40.0 mm</span> clinical policy and the{' '}
-            <span className="mono">W7.44 45.0 mm</span> feedback study — or inspect the frozen <span className="mono">C0–C11</span>{' '}
-            commissioning ladder below.
+            Scoped receipts: MoveIt2 <span className="mono">/compute_fk &lt;= 7.7e-8 mm</span> (5/5 tool profiles),
+            C++ FCL <span className="mono">~1e-14 mm</span>, and 3-PID save-close-reopen{' '}
+            <span className="mono">1.4e-14 mm</span>. All tooth rows below are{' '}
+            <strong>synthetic engineering geometry studies</strong> (dentist trajectories &amp; clinical validation pending).
           </p>
 
-          {/* Side-by-Side 40.0 mm vs W7.44 45.0 mm vs v3.2 Frustum Impact Comparator */}
+          {/* Synthetic Aperture & Housing Sensitivity Comparator */}
           <OpeningImpactComparator
             activePresetId={scenePresetId}
             onInspectPreset={jumpToTooth3D}
           />
 
-          {/* 6-Tooth Parity Matrix */}
+          {/* Synthetic Engineering Geometry Study Table */}
           <div className="glass-panel" style={{ padding: 22, marginTop: 22 }}>
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 12, marginBottom: 16 }}>
               <div>
                 <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Golden Case 6-Tooth Parity Matrix
+                  Synthetic Engineering Geometry Benchmarks (Not Clinical Reachability)
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: 'var(--text-muted)', marginTop: 2 }}>
-                  golden-v4-six-tooth-step5C.dentocase (88.5 MB · SHA-256 bac4a808…)
+                <div className="mono" style={{ fontSize: 11, color: 'var(--amber)', marginTop: 2 }}>
+                  Synthetic test trajectories only · Hard Clinical Opening Cap = 40.0 mm · Dentist trajectories pending
                 </div>
               </div>
 
@@ -933,14 +889,14 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
                   className={`mode-btn ${parityMode === 'locked40' ? 'active' : ''}`}
                   onClick={() => setParityMode('locked40')}
                 >
-                  Locked Clinical 40.0 mm (0/6 Pass)
+                  Hard Cap 40.0 mm (Synthetic)
                 </button>
                 <button
                   type="button"
                   className={`mode-btn ${parityMode === 'study45' ? 'active' : ''}`}
                   onClick={() => setParityMode('study45')}
                 >
-                  W7.44 Study 45.0 mm (52 Survivors)
+                  Non-Clinical Sensitivity (&gt; 40 mm)
                 </button>
               </div>
             </div>
@@ -949,11 +905,11 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
               <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: 13 }}>
                 <thead>
                   <tr style={{ borderBottom: '1px solid var(--border-subtle)', textAlign: 'left', color: 'var(--text-secondary)' }}>
-                    <th style={{ padding: '10px 12px' }}>Tooth</th>
-                    <th style={{ padding: '10px 12px' }}>Burr / Lever</th>
-                    <th style={{ padding: '10px 12px' }}>Verdict</th>
+                    <th style={{ padding: '10px 12px' }}>Tooth (Synthetic)</th>
+                    <th style={{ padding: '10px 12px' }}>Tool / Lever</th>
+                    <th style={{ padding: '10px 12px' }}>Study Status</th>
                     <th style={{ padding: '10px 12px' }}>
-                      {parityMode === 'locked40' ? 'Exact Failure Mechanism & Deficit' : 'W7.44 Offline 45.0 mm Study Outcome'}
+                      {parityMode === 'locked40' ? '40.0 mm Hard Cap Mechanism' : 'Non-Clinical Sensitivity Note (> 40 mm)'}
                     </th>
                     <th style={{ padding: '10px 12px', textAlign: 'right' }}>3D Inspect</th>
                   </tr>
@@ -961,7 +917,6 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
                 <tbody>
                   {STUDY_TEETH_DATA.map((tooth) => {
                     const isPass = parityMode === 'study45' && tooth.w744Pass;
-                    // DB-05 fix: map View 3D button strictly to the active mode's exact 40 mm refusal or 45 mm study preset!
                     const targetPreset =
                       parityMode === 'locked40' ? tooth.presetId40 : tooth.presetId45;
                     const targetOptions: InspectPresetOptions =
@@ -969,13 +924,13 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
                         ? {
                             hardwareProfile: 'v31_frozen',
                             jawOpeningMm: 40,
-                            burrLengthMm: tooth.fdi === '14' ? 9 : 7
+                            burrLengthMm: tooth.fdi === '14' ? 10 : 7
                           }
                         : {
                             hardwareProfile: 'v31_frozen',
                             jawOpeningMm: tooth.fdi === '11' ? 40 : 45,
                             burrLengthMm:
-                              tooth.fdi === '11' ? 11 : tooth.fdi === '14' ? 9 : 7
+                              tooth.fdi === '11' ? 12 : tooth.fdi === '14' ? 10 : 7
                           };
                     return (
                       <tr
@@ -1031,10 +986,10 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
             <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: 10, marginBottom: 14 }}>
               <div>
                 <div style={{ fontSize: 17, fontWeight: 700, color: 'var(--text-primary)' }}>
-                  Frozen C0–C11 Hardware Commissioning Ladder
+                  C0–C11 Hardware Commissioning Ladder
                 </div>
-                <div className="mono" style={{ fontSize: 11, color: 'var(--text-secondary)', marginTop: 2 }}>
-                  SHA-256 tamper-evident receipts (≤ 7 days max age) · Sim evidence strictly separated from Physical
+                <div className="mono" style={{ fontSize: 11, color: 'var(--amber)', marginTop: 2 }}>
+                  Software-verified on SimBus · Physical bench commissioning pending · STEP10B=False build lock
                 </div>
               </div>
               <span className="status-badge amber">
@@ -1137,13 +1092,13 @@ export const KeynoteMode: React.FC<KeynoteModeProps> = ({
               </div>
 
               <h2 className="keynote-h1" style={{ fontSize: 'clamp(30px, 4.2vw, 52px)' }}>
-                “True Medical Robotics Intelligence Proves What Is Unsafe to 0.088 mm.”
+                “Verify Every Kinematic, Registration &amp; Guard Bound Live.”
               </h2>
 
               <p className="keynote-lead" style={{ margin: '0 auto 28px', textAlign: 'center' }}>
-                Anyone can make a demo pass by hiding collision meshes or loosening a threshold. DentoBot refuses motion
-                fail-closed, diagnoses the exact mechanical bottleneck in 3D, and hands mechanical engineers exact
-                millimeter redesign coordinates — before a single physical servo is energized.
+                Switch into Lab Companion Mode to inspect 5-DOF URDF v3.1 kinematics across all 5 tool profiles
+                (7–18 mm), test &gt; 1.00 mm opening-drift auto-refusal, step through C-02a swept bisection, and drag
+                Monte Carlo stiffness &amp; backlash sliders live.
               </p>
 
               <div style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'center', gap: 14 }}>

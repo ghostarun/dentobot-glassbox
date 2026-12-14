@@ -22,6 +22,10 @@ export interface MolarMisalignmentViewerProps {
   metrics: MolarTreEllipsoid2D;
   burrDiameterMm?: number;
   targetLabel: string;
+  openingDriftGateEnabled?: boolean;
+  impliedOpeningDriftMm?: number;
+  onToggleOpeningDriftGate?: () => void;
+  onToggleOpeningDriftFault?: () => void;
 }
 
 export function MolarMisalignmentViewer({
@@ -38,9 +42,14 @@ export function MolarMisalignmentViewer({
   metrics,
   burrDiameterMm = 2.0,
   targetLabel,
+  openingDriftGateEnabled = true,
+  impliedOpeningDriftMm = 0.0,
+  onToggleOpeningDriftGate,
+  onToggleOpeningDriftFault,
 }: MolarMisalignmentViewerProps): React.ReactElement {
   const [plane, setPlane] = useState<'mesiodistal' | 'buccolingual'>('mesiodistal');
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const openingDriftRefused = openingDriftGateEnabled && impliedOpeningDriftMm > 1.0;
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -461,6 +470,25 @@ export function MolarMisalignmentViewer({
       ctx.fill();
     }
 
+    // 9e. Post-Registration Opening-Drift Auto-Refusal Overlay (> 1.00 mm)
+    if (openingDriftRefused) {
+      const badgeW = 212;
+      const bx = w - badgeW - 12;
+      const by = padTop + 4;
+      ctx.fillStyle = 'rgba(136, 19, 55, 0.92)';
+      ctx.fillRect(bx, by, badgeW, 22);
+      ctx.strokeStyle = '#FB7185';
+      ctx.lineWidth = 1.2;
+      ctx.strokeRect(bx, by, badgeW, 22);
+      ctx.fillStyle = '#FFE4E6';
+      ctx.font = '700 9.5px ui-monospace, SFMono-Regular, monospace';
+      ctx.fillText(
+        `AUTO-REFUSE: DRIFT ${impliedOpeningDriftMm.toFixed(2)} > 1.00 mm`,
+        bx + 7,
+        by + 14,
+      );
+    }
+
     // 10. Anatomical Labels + Calibrated 10x Scale Bar
     ctx.fillStyle = '#E2E8F0';
     ctx.font = '700 10.5px ui-monospace, SFMono-Regular, monospace';
@@ -522,10 +550,19 @@ export function MolarMisalignmentViewer({
     metrics,
     burrDiameterMm,
     targetLabel,
+    openingDriftRefused,
+    impliedOpeningDriftMm,
   ]);
 
-  const verdictStyle =
-    metrics.verdict === 'SAFE_PULP'
+  const verdictStyle = openingDriftRefused
+    ? {
+        bg: 'rgba(251, 113, 133, 0.16)',
+        border: 'rgba(251, 113, 133, 0.62)',
+        color: '#FB7185',
+        title: 'AUTO-REFUSE — OPENING DRIFT > 1.00 mm',
+        detail: `Post-registration replanning blocked: implied opening drift ${impliedOpeningDriftMm.toFixed(2)} mm exceeds 1.00 mm safety gate (even with FRE ${freMm.toFixed(2)} mm).`,
+      }
+    : metrics.verdict === 'SAFE_PULP'
       ? {
           bg: 'rgba(52, 211, 153, 0.1)',
           border: 'rgba(52, 211, 153, 0.42)',
@@ -574,7 +611,39 @@ export function MolarMisalignmentViewer({
               {owningJaw === 'upper' ? 'MAXILLA (U#)' : 'MANDIBLE (L#)'} · 10× ANATOMY
             </span>
           </div>
-          <div style={{ display: 'flex', gap: 5 }}>
+          <div style={{ display: 'flex', gap: 5, flexWrap: 'wrap', alignItems: 'center' }}>
+            {onToggleOpeningDriftGate && (
+              <button
+                type="button"
+                className={`dlab-pill ${openingDriftGateEnabled ? 'dlab-pill-active' : ''}`}
+                style={{ padding: '2px 7px', fontSize: 10 }}
+                onClick={onToggleOpeningDriftGate}
+                title="Toggle post-registration > 1.00 mm implied-opening-drift auto-refusal gate"
+              >
+                Drift Gate (&gt;1.00 mm): {openingDriftGateEnabled ? 'ON' : 'OFF'}
+              </button>
+            )}
+            {onToggleOpeningDriftFault && (
+              <button
+                type="button"
+                className="dlab-pill"
+                style={
+                  impliedOpeningDriftMm > 1.0
+                    ? {
+                        padding: '2px 7px',
+                        fontSize: 10,
+                        borderColor: 'var(--crimson)',
+                        background: 'var(--crimson-soft)',
+                        color: 'var(--crimson)',
+                      }
+                    : { padding: '2px 7px', fontSize: 10 }
+                }
+                onClick={onToggleOpeningDriftFault}
+                title="Toggle simulated 1.35 mm implied jaw-opening drift to verify fail-closed auto-refusal"
+              >
+                {impliedOpeningDriftMm > 1.0 ? 'Reset Drift (0.35 mm)' : 'Test 1.35 mm Drift'}
+              </button>
+            )}
             <button
               type="button"
               className={`dlab-pill ${plane === 'mesiodistal' ? 'dlab-pill-active' : ''}`}
@@ -641,6 +710,9 @@ export function MolarMisalignmentViewer({
           </span>
           <span>
             TMJ Drift: {tmjDrift ? `${tmjDrift.driftMagnitudeMm.toFixed(2)} mm` : '0.00 mm'}
+          </span>
+          <span style={{ color: openingDriftRefused ? 'var(--crimson)' : undefined }}>
+            Opening Drift: {impliedOpeningDriftMm.toFixed(2)} mm ({openingDriftRefused ? 'AUTO-REFUSE' : '≤ 1.00 mm'})
           </span>
         </div>
       </div>

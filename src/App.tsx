@@ -95,9 +95,9 @@ function resolvePresetId(rawId: string): string {
 }
 
 export const App: React.FC = () => {
-  const [mode, setMode] = useState<AppMode>('keynote');
+  const [mode, setMode] = useState<AppMode>('labs');
   const [activeAct, setActiveAct] = useState<number>(0);
-  const [activeLab, setActiveLab] = useState<LabId>('kinematics');
+  const [activeLab, setActiveLab] = useState<LabId>('stage3d');
   const [labScenario, setLabScenario] = useState<string | null>(null);
   const [labScenarioSignal, setLabScenarioSignal] = useState<number>(0);
   const [scenePresetId, setScenePresetId] = useState<string>('fdi_31');
@@ -136,8 +136,8 @@ export const App: React.FC = () => {
     setExternalSceneOverride(override ?? null);
     setScenePresetId(resolvePresetId(presetId));
     setExternalJumpSignal((n) => n + 1);
-    setMode('keynote');
-    setActiveAct(2);
+    setMode('labs');
+    setActiveLab('stage3d');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }, []);
 
@@ -271,6 +271,10 @@ export const App: React.FC = () => {
                   onActiveLabChange={setActiveLab}
                   labScenario={labScenario}
                   labScenarioSignal={labScenarioSignal}
+                  scenePresetId={scenePresetId}
+                  onScenePresetChange={setScenePresetId}
+                  externalJumpSignal={externalJumpSignal}
+                  externalSceneOverride={externalSceneOverride}
                 />
               </Suspense>
             </div>

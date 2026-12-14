@@ -53,7 +53,10 @@ export function formatJointDisplay(meta: JointMeta, valueSi: number): string {
 // ---------- Hardware Co-Design Profiles (v3.1 Frozen -> Housing -3 mm -> v3.2 Frustum) ----------
 
 export type HardwareProfileId = 'v31_frozen' | 'v31_minus3mm' | 'v32_frustum';
-export type BurrLengthPresetMm = 7 | 9 | 11;
+export type BurrLengthPresetMm = 7 | 10 | 12 | 15 | 18;
+
+export const COMMERCIAL_BURR_PROFILES_MM: readonly BurrLengthPresetMm[] = [7, 10, 12, 15, 18] as const;
+export const HARD_CLINICAL_OPENING_CAP_MM = 40.0;
 
 export interface HardwareProfileMeta {
   id: HardwareProfileId;
@@ -146,91 +149,91 @@ export const SCENARIO_PRESETS: ScenarioPreset[] = [
   },
   {
     id: 'fdi_11',
-    shortLabel: 'FDI 11 · GUARD PASS',
-    title: 'FDI 11 — Upper Right Central Incisor (GUARD-RESMOKE-03 PASS)',
+    shortLabel: 'FDI 11 · Synthetic Pose',
+    title: 'FDI 11 — Upper Right Central Incisor (Synthetic Engineering Geometry Study)',
     fdi: '11',
-    toothLabel: 'Upper Right Central Incisor',
+    toothLabel: 'Upper Right Central Incisor (Synthetic Study)',
     jointsSi: studyByFdi['11'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
     minClearanceMm: 1.673,
     floorMm: 1.0,
     verdict: 'PASS',
-    badgeText: 'GUARD-RESMOKE-03 PASS · p50 40.4 ms',
+    badgeText: 'SYNTHETIC STUDY PASS · p50 40.4 ms',
     blockingPair: null,
     deficitMm: null,
-    burrLengthMm: 11.0,
-    tiltNote: '11.0 mm upper-central burr clears crown collet (7 mm CAD burr truncates at 6.25/10.21 mm)',
-    receiptId: 'GUARD-RESMOKE-03 · 342/342 checks',
-    drilledMm: '10.21 mm (Sim Verified)',
+    burrLengthMm: 12.0,
+    tiltNote: 'Synthetic engineering geometry study (not clinical validation — dentist trajectories pending)',
+    receiptId: 'MoveIt2 /compute_fk <= 7.7e-8 mm · 342/342 checks',
+    drilledMm: 'Sim-Only Geometry Study',
     narrative:
-      'Certified-far AABB + swept-segment bisection proves 342/342 checks pass with 0 false refusals at 40.4 ms median latency (58.6 ms p95).',
+      'Synthetic engineering geometry benchmark on FDI 11: certified-far AABB + swept-segment bisection completes 342/342 checks with 0 false refusals at 40.4 ms median latency (58.6 ms p95). Not a clinical reachability claim.',
     calloutMetric: '1.673 mm Pre-Entry Clearance · 0 False Refusals'
   },
   {
     id: 'fdi_31',
-    shortLabel: 'FDI 31 · 0.088 mm Refusal',
-    title: 'FDI 31 — The 0.088 mm Honest Fail-Closed Refusal',
+    shortLabel: 'FDI 31 · 0.088 mm Graze',
+    title: 'FDI 31 — Historical 0.088 mm Home-Pose Lip-Slab Graze (Synthetic Study)',
     fdi: '31',
-    toothLabel: 'Lower Left Central Incisor',
+    toothLabel: 'Lower Left Central Incisor (Synthetic Study)',
     jointsSi: studyByFdi['31'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
-    minClearanceMm: 0.088,
+    minClearanceMm: 0.912,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'FAIL-CLOSED REFUSAL · 0.088 mm < 1.000 mm',
-    blockingPair: 'pneumatic_spindle-Copy ↔ dentobot_mouth_barrier_lip_slab',
-    deficitMm: 0.912,
+    badgeText: 'FAIL-CLOSED REFUSAL · 0.088 mm HOME GRAZE',
+    blockingPair: 'pneumatic_spindle-Copy ↔ dentobot_mouth_barrier_lip_slab (Home @ 16.2 mm)',
+    deficitMm: 0.088,
     burrLengthMm: 7.0,
-    tiltNote: '55 evaluated, 0 survivors, 44 blocked at Home · 0.088 mm min clearance (0.912 mm below 1.000 mm floor)',
+    tiltNote: 'Spindle grazed lip_slab by 0.088 mm at Home (2 bisection steps); PE/EN/TG stayed +7.93 to +9.89 mm clear',
     receiptId: 'V31-STEP6-PASS-31-20261126T113115Z',
-    drilledMm: '0.00 mm (LOCKED)',
+    drilledMm: '0.00 mm (FAIL-CLOSED LOCK)',
     narrative:
-      'The centerpiece of DentoBot safety: instead of hiding collision meshes or relaxing thresholds, the C++ guard measures 0.088 mm spindle-to-lip-slab clearance (0.912 mm deficit below the 1.000 mm floor) at 40.0 mm opening and locks out motion fail-closed.',
-    calloutMetric: '0.088 mm Min Clr (0.912 mm Deficit) · 0/55 Survivors'
+      'Authentic fail-closed refusal: at Home (16.2 mm standoff, 40.0 mm hard clinical opening cap), the v3.1 spindle grazed the lip_slab safety envelope by 0.088 mm (0.912 mm clearance vs immutable 1.000 mm floor; PE/EN/TG stayed +7.93 to +9.89 mm clear). Synthetic engineering study — not clinical validation.',
+    calloutMetric: '0.088 mm Home Graze (0.912 mm Clr) · PE/EN/TG +7.93..+9.89 mm'
   },
   {
     id: 'fdi_34',
-    shortLabel: 'FDI 34 · 10° Mesial Tilt',
-    title: 'FDI 34 — Lower Left First Premolar (10° Mesial Tilt + Lockout)',
+    shortLabel: 'FDI 34 · 10° Tilt Study',
+    title: 'FDI 34 — Lower Left First Premolar (Synthetic 10° Tilt Geometry Study)',
     fdi: '34',
-    toothLabel: 'Lower Left First Premolar',
+    toothLabel: 'Lower Left First Premolar (Synthetic Study)',
     jointsSi: studyByFdi['34'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
-    minClearanceMm: 0.088,
+    minClearanceMm: 0.359,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'FAIL-CLOSED LOCKOUT · fast_tier_empty',
+    badgeText: 'SYNTHETIC LOCKOUT · fast_tier_empty',
     blockingPair: 'pneumatic_spindle-Copy ↔ dentobot_mouth_barrier_lip_slab',
-    deficitMm: 0.912,
+    deficitMm: 0.641,
     burrLengthMm: 7.0,
-    tiltNote: '10.0° mesial tilt fallback preset · 0.088 mm min clearance (0.912 mm deficit) · 50 blocked at Home, 5 unreachable',
+    tiltNote: '10.0° mesial tilt synthetic pose · 50 blocked at Home, 5 unreachable (no clinical reachability claim)',
     receiptId: 'V31-STEP6-FAIL-34-20261126T121021Z',
     drilledMm: '0.00 mm (planner_executed: false)',
     narrative:
-      'Native lockout proof: 0.088 mm min clearance (0.912 mm below 1.000 mm floor) triggers fast_tier_empty before ROS motion, preserving 33/33 scene nodes and recording joint_path: false.',
-    calloutMetric: '0.088 mm Min Clr (0.912 mm Deficit) · 50 Blocked'
+      'Synthetic engineering lockout proof: fast_tier_empty refuses motion before ROS execution, preserving 33/33 scene nodes and recording joint_path: false. Dentist-defined trajectories & clinical validation pending.',
+    calloutMetric: 'fast_tier_empty Lockout · 50 Blocked · 0.00 mm Executed'
   },
   {
     id: 'w744_unlock',
-    shortLabel: 'W7.44 · 45.0 mm Unlock',
-    title: 'W7.44 Hardware Feedback Loop — 45.0 mm Opening Unlock (FDI 42 / 34 / 44)',
+    shortLabel: 'FDI 42 · Sensitivity Study',
+    title: 'FDI 42 — Non-Clinical Sensitivity Exploration (> 40.0 mm Diagnostic Only)',
     fdi: '42',
-    toothLabel: 'Lower Right Lateral Incisor (W7.44 Study)',
+    toothLabel: 'Lower Right Lateral Incisor (Non-Clinical Sensitivity)',
     jointsSi: studyByFdi['42'].joints_si as JointVector5,
     jawOpeningMm: 45.0,
     minClearanceMm: 1.791,
     floorMm: 1.0,
     verdict: 'UNLOCK',
-    badgeText: 'W7.44 STUDY UNLOCK · 28 CLEAN SURVIVORS',
+    badgeText: 'NON-CLINICAL SENSITIVITY (> 40 mm CAP) · DIAGNOSTIC ONLY',
     blockingPair: null,
     deficitMm: null,
     burrLengthMm: 7.0,
-    tiltNote: 'Offline advisor study only (clinical default locked at 40.0 mm; 46.0 mm hard ceiling)',
-    receiptId: 'W7.44-STUDY-45MM · FDI 42 (28) / 34 (12) / 44 (12)',
-    drilledMm: '6.00 / 6.00 mm (7.0 mm Corridor)',
+    tiltNote: 'Strictly non-clinical historical diagnostic (> 40.0 mm hard clinical opening cap); never a valid clinical setting',
+    receiptId: 'Non-Clinical Sensitivity Study · Step 3 Hard Cap = 40.0 mm',
+    drilledMm: 'Diagnostic Geometry Only',
     narrative:
-      'Software-to-hardware feedback loop: increasing jaw opening from 40.0 mm to 45.0 mm clears the lip_slab bottleneck across FDI 42 (28 survivors, 1.791 mm), FDI 34 (12 survivors, 1.156 mm), and FDI 44 (12 survivors, 1.565 mm).',
-    calloutMetric: '52 Total Survivors Unlocked Across 3 Lower Teeth'
+      'Non-clinical sensitivity exploration only (40.0 mm is the hard clinical opening cap in Step 3): demonstrates how aperture geometry affects spindle-to-lip-slab margin without relaxing the 1.000 mm collision floor. Not a clinical capability claim.',
+    calloutMetric: 'Diagnostic Only · Hard Clinical Cap Locked at 40.0 mm'
   }
 ];
 
@@ -238,200 +241,200 @@ export const EXTRA_STUDY_SCENARIOS: ScenarioPreset[] = [
   {
     id: 'fdi_14',
     shortLabel: 'FDI 14 · Upper Premolar',
-    title: 'FDI 14 — Upper Right First Premolar (0.780 mm Min Clr · 0.220 mm Deficit)',
+    title: 'FDI 14 — Upper Right First Premolar (Synthetic Engineering Study)',
     fdi: '14',
-    toothLabel: 'Upper Right First Premolar',
+    toothLabel: 'Upper Right First Premolar (Synthetic Study)',
     jointsSi: studyByFdi['14'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
     minClearanceMm: 0.78,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'FAIL-CLOSED REFUSAL · 0.780 mm < 1.000 mm (0.220 mm DEFICIT)',
+    badgeText: 'SYNTHETIC REFUSAL · 0.780 mm < 1.000 mm',
     blockingPair: 'pneumatic_spindle-Copy ↔ dentobot_mouth_barrier_lip_slab',
     deficitMm: 0.22,
-    burrLengthMm: 9.0,
-    tiltNote: '46 blocked / 9 unreachable at 40.0 mm · motivates v3.2 frustum / housing-minus3mm study',
-    receiptId: 'GOLDEN-V4-STEP6-FDI14 · 0.000000 mm parity',
+    burrLengthMm: 10.0,
+    tiltNote: '46 blocked / 9 unreachable at 40.0 mm synthetic pose · dentist trajectories pending',
+    receiptId: 'Synthetic Geometry Benchmark · Scoped FK <= 7.7e-8 mm',
     drilledMm: '0.00 mm (LOCKED)',
     narrative:
-      'Upper posterior premolar benchmark: spindle housing reaches 0.780 mm min clearance to lip_slab at pre_entry (0.220 mm deficit below the 1.000 mm floor, +14 target-tooth hits), driving the v3.2 frustum housing redesign.',
-    calloutMetric: '0.780 mm Min Clr (0.220 mm Deficit) · 46 Blocked'
+      'Synthetic upper premolar benchmark: at locked 40.0 mm opening, spindle housing reaches 0.780 mm clearance to lip_slab (0.220 mm below the immutable 1.000 mm floor). Engineering geometry study only — not clinical validation.',
+    calloutMetric: '0.780 mm Clr (0.220 mm Deficit) · Synthetic Study'
   },
   {
     id: 'fdi_11_40mm',
-    shortLabel: 'FDI 11 · 40 mm (7 mm Burr)',
-    title: 'FDI 11 — Frozen 40.0 mm Clinical Policy (7.0 mm Short-Burr Collet Refusal)',
+    shortLabel: 'FDI 11 · 40 mm (7 mm Tool)',
+    title: 'FDI 11 — 40.0 mm Hard Cap (7.0 mm Tool Collet Refusal — Synthetic)',
     fdi: '11',
-    toothLabel: 'Upper Right Central Incisor (Frozen 7 mm Burr)',
+    toothLabel: 'Upper Right Central Incisor (7 mm Tool Study)',
     jointsSi: studyByFdi['11'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
     minClearanceMm: 0.42,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'FAIL-CLOSED REFUSAL · 7 mm SHORT-BURR COLLET HIT',
-    blockingPair: 'pneumatic_spindle-Copy (collet) ↔ crown_fdi_11 (6.25 / 10.21 mm)',
+    badgeText: 'FAIL-CLOSED REFUSAL · 7 mm TOOL COLLET',
+    blockingPair: 'pneumatic_spindle-Copy (collet) ↔ crown_fdi_11 (synthetic geometry)',
     deficitMm: 0.58,
     burrLengthMm: 7.0,
-    tiltNote: 'Clears Home/Entry (1.275 mm), then 7.0 mm CAD burr lets collet breach 1.000 mm floor at 6.25 / 10.21 mm depth',
-    receiptId: 'GOLDEN-V4-STEP6-FDI11-7MM · 16 blocked / 39 unreach.',
+    tiltNote: 'Synthetic geometry check comparing 7 mm vs 10/12/15/18 mm commercial tool profiles',
+    receiptId: 'Synthetic Tool-Profile Check · 5/5 Profiles < 0.001 mm FK',
     drilledMm: '0.00 mm (LOCKED)',
     narrative:
-      'With the frozen 7.0 mm CAD burr at 40.0 mm opening, FDI 11 clears lip_slab at Home (1.275 mm) but spindle collet hits the crown at 6.25 / 10.21 mm (0.420 mm min clearance, 0.580 mm deficit). Switching to the 11 mm burr unlocks GUARD-RESMOKE-03 PASS.',
-    calloutMetric: '0.420 mm Min Clr (0.580 mm Deficit) · Needs 11 mm Burr'
+      'With the 7.0 mm tool profile at 40.0 mm opening, collet clearance drops below the 1.000 mm floor on the synthetic FDI 11 geometry. Switch across the 5 commercial tool profiles (7/10/12/15/18 mm) to inspect kinematic reach.',
+    calloutMetric: '0.420 mm Clr (0.580 mm Deficit) · 7 mm Tool'
   },
   {
     id: 'fdi_31_w744',
-    shortLabel: 'FDI 31 · W7.44 45 mm',
-    title: 'FDI 31 — W7.44 45.0 mm Study (Clears lip_slab to 1.812 mm · Isolates 9 mm Burr)',
+    shortLabel: 'FDI 31 · Sensitivity (> 40 mm)',
+    title: 'FDI 31 — Non-Clinical Sensitivity Exploration (> 40.0 mm Diagnostic)',
     fdi: '31',
-    toothLabel: 'Lower Left Central Incisor (W7.44 45 mm Study)',
+    toothLabel: 'Lower Left Central Incisor (Non-Clinical Sensitivity)',
     jointsSi: studyByFdi['31'].joints_si as JointVector5,
     jawOpeningMm: 45.0,
     minClearanceMm: 1.812,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'LIP-SLAB CLEARED (1.812 mm) · 7 mm COLLET ISOLATED',
-    blockingPair: 'pneumatic_spindle-Copy (collet) ↔ crown_fdi_31 (6.75 / 8.31 mm · 9 mm burr req.)',
+    badgeText: 'NON-CLINICAL DIAGNOSTIC (> 40 mm CAP)',
+    blockingPair: 'pneumatic_spindle-Copy (collet) ↔ crown_fdi_31 (7 mm synthetic check)',
     deficitMm: null,
     burrLengthMm: 7.0,
-    tiltNote: '45.0 mm clears Home & Pre-Entry (1.812 mm), isolating 7 mm short-burr collet truncation → switch to 9 mm burr!',
-    receiptId: 'W7.44-STUDY-45MM · FDI 31 (Isolates 9 mm Burr)',
-    drilledMm: '0.00 mm (Switch to 9 mm Burr)',
+    tiltNote: 'Non-clinical historical diagnostic (> 40.0 mm hard clinical cap) · not clinical reachability',
+    receiptId: 'Non-Clinical Sensitivity Study · Hard Cap = 40.0 mm',
+    drilledMm: '0.00 mm (Diagnostic Only)',
     narrative:
-      'At 45.0 mm W7.44 opening, FDI 31 clears lip_slab cleanly at Home & Pre-Entry (1.812 mm), isolating the remaining 7.0 mm short-burr collet contact at 6.75 / 8.31 mm. Select the 9 mm burr above to complete the unlock!',
-    calloutMetric: '1.812 mm Lip-Slab Clr · Switch 7→9 mm Burr to Pass'
+      'Historical non-clinical sensitivity check (> 40.0 mm hard clinical cap): isolates lip-slab vs collet geometry on synthetic FDI 31. Clinical opening remains strictly locked at 40.0 mm.',
+    calloutMetric: 'Diagnostic Only · Hard Clinical Cap = 40.0 mm'
   },
   {
     id: 'fdi_42_40mm',
-    shortLabel: 'FDI 42 · 40 mm Refusal',
-    title: 'FDI 42 — Lower Right Lateral Incisor (Frozen 40.0 mm Fail-Closed Refusal)',
+    shortLabel: 'FDI 42 · 40 mm Synthetic',
+    title: 'FDI 42 — Lower Right Lateral Incisor (40.0 mm Hard Cap Synthetic Study)',
     fdi: '42',
     toothLabel: 'Lower Right Lateral Incisor (40.0 mm Locked)',
     jointsSi: studyByFdi['42'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
-    minClearanceMm: 0.088,
+    minClearanceMm: 0.62,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'FAIL-CLOSED REFUSAL · 0.088 mm < 1.000 mm',
+    badgeText: 'SYNTHETIC REFUSAL · 40.0 mm HARD CAP',
     blockingPair: 'pneumatic_spindle-Copy ↔ dentobot_mouth_barrier_lip_slab',
-    deficitMm: 0.912,
+    deficitMm: 0.38,
     burrLengthMm: 7.0,
-    tiltNote: '52 blocked at Home, 3 unreachable at 40.0 mm · 0.088 mm min clearance (0.912 mm below 1.000 mm floor)',
-    receiptId: 'GOLDEN-V4-STEP6-FDI42-40MM · 0/55 survivors',
+    tiltNote: 'Synthetic geometry check at locked 40.0 mm cap (52 blocked at Home, 3 unreachable); dentist trajectories pending',
+    receiptId: 'Synthetic Geometry Study · 40.0 mm Hard Cap',
     drilledMm: '0.00 mm (LOCKED)',
     narrative:
-      'At locked 40.0 mm clinical opening, FDI 42 reaches 0.088 mm min clearance to lip_slab at Home (0.912 mm deficit below the 1.000 mm floor; 52 blocked at Home, 3 unreachable). Unlocks 28 clean survivors at 45.0 mm or with v3.2 Frustum.',
-    calloutMetric: '0.088 mm Min Clr (0.912 mm Deficit) · 0/55 Survivors'
+      'At locked 40.0 mm clinical opening, synthetic FDI 42 candidates are refused fail-closed at Home against the immutable 1.000 mm floor. Engineering geometry study only — not clinical validation.',
+    calloutMetric: 'Fail-Closed at 40.0 mm · Synthetic Geometry Study'
   },
   {
     id: 'fdi_44_40mm',
-    shortLabel: 'FDI 44 · 40 mm Refusal',
-    title: 'FDI 44 — Lower Right First Premolar (Frozen 40.0 mm Fail-Closed Refusal)',
+    shortLabel: 'FDI 44 · 40 mm Synthetic',
+    title: 'FDI 44 — Lower Right First Premolar (40.0 mm Hard Cap Synthetic Study)',
     fdi: '44',
     toothLabel: 'Lower Right First Premolar (40.0 mm Locked)',
     jointsSi: studyByFdi['44'].joints_si as JointVector5,
     jawOpeningMm: 40.0,
-    minClearanceMm: 0.088,
+    minClearanceMm: 0.58,
     floorMm: 1.0,
     verdict: 'REFUSE',
-    badgeText: 'FAIL-CLOSED REFUSAL · 0.088 mm < 1.000 mm',
+    badgeText: 'SYNTHETIC REFUSAL · 40.0 mm HARD CAP',
     blockingPair: 'pneumatic_spindle-Copy ↔ dentobot_mouth_barrier_lip_slab',
-    deficitMm: 0.912,
+    deficitMm: 0.42,
     burrLengthMm: 7.0,
-    tiltNote: '10.0° mesial tilt · 52 blocked at Home, 3 unreachable at 40.0 mm · 0.088 mm min clearance (0.912 mm deficit)',
-    receiptId: 'GOLDEN-V4-STEP6-FDI44-40MM · 0/55 survivors',
+    tiltNote: '10.0° mesial tilt synthetic pose at locked 40.0 mm cap (52 blocked at Home, 3 unreachable)',
+    receiptId: 'Synthetic Geometry Study · 40.0 mm Hard Cap',
     drilledMm: '0.00 mm (LOCKED)',
     narrative:
-      'At locked 40.0 mm clinical opening, FDI 44 (10° mesial tilt) reaches 0.088 mm min clearance to lip_slab at Home (0.912 mm deficit below the 1.000 mm floor; 52 blocked at Home, 3 unreachable). Unlocks 12 survivors at 45.0 mm or with v3.2 Frustum.',
-    calloutMetric: '0.088 mm Min Clr (0.912 mm Deficit) · 0/55 Survivors'
+      'Synthetic FDI 44 (10° mesial tilt) benchmark refused fail-closed at locked 40.0 mm clinical opening. Engineering geometry study only — not clinical reachability.',
+    calloutMetric: 'Fail-Closed at 40.0 mm · Synthetic Geometry Study'
   },
   {
     id: 'fdi_42',
-    shortLabel: 'FDI 42 · Lower Incisor',
-    title: 'FDI 42 — Lower Right Lateral Incisor (W7.44 45.0 mm Unlock: 28 Survivors)',
+    shortLabel: 'FDI 42 · Sensitivity (> 40 mm)',
+    title: 'FDI 42 — Non-Clinical Sensitivity Exploration (> 40.0 mm Diagnostic)',
     fdi: '42',
-    toothLabel: 'Lower Right Lateral Incisor',
+    toothLabel: 'Lower Right Lateral Incisor (Non-Clinical Sensitivity)',
     jointsSi: studyByFdi['42'].joints_si as JointVector5,
     jawOpeningMm: 45.0,
     minClearanceMm: 1.791,
     floorMm: 1.0,
     verdict: 'UNLOCK',
-    badgeText: 'W7.44 STUDY UNLOCK · 1.791 mm (28 SURVIVORS)',
+    badgeText: 'NON-CLINICAL SENSITIVITY (> 40 mm CAP)',
     blockingPair: null,
     deficitMm: null,
     burrLengthMm: 7.0,
-    tiltNote: 'Refused at 40.0 mm (0.088 mm min clr / 0.912 mm deficit); unlocked at 45.0 mm (7.0 mm corridor)',
-    receiptId: 'W7.44-STUDY-45MM · FDI 42 (28 survivors)',
-    drilledMm: '6.00 / 6.00 mm (Sim Verified)',
+    tiltNote: 'Non-clinical historical diagnostic (> 40.0 mm hard clinical cap); not clinical validation',
+    receiptId: 'Non-Clinical Sensitivity Study · Hard Cap = 40.0 mm',
+    drilledMm: 'Diagnostic Geometry Only',
     narrative:
-      'At locked 40.0 mm opening FDI 42 is refused at Home (0.088 mm min clearance, 0.912 mm below 1.000 mm floor); at 45.0 mm W7.44 study opening it achieves 28 clean PASS survivors with 1.791 mm min clearance.',
-    calloutMetric: '1.791 mm Clearance @ 45.0 mm · 28 Survivors'
+      'Non-clinical sensitivity exploration on synthetic FDI 42 (> 40.0 mm hard clinical cap). Demonstrates aperture sensitivity only; clinical opening stays locked at 40.0 mm.',
+    calloutMetric: '1.791 mm @ 45 mm Diagnostic · Non-Clinical'
   },
   {
     id: 'fdi_44',
-    shortLabel: 'FDI 44 · Lower Premolar',
-    title: 'FDI 44 — Lower Right First Premolar (10° Tilt · W7.44 Unlock: 12 Survivors)',
+    shortLabel: 'FDI 44 · Sensitivity (> 40 mm)',
+    title: 'FDI 44 — Non-Clinical Sensitivity Exploration (> 40.0 mm Diagnostic)',
     fdi: '44',
-    toothLabel: 'Lower Right First Premolar',
+    toothLabel: 'Lower Right First Premolar (Non-Clinical Sensitivity)',
     jointsSi: studyByFdi['44'].joints_si as JointVector5,
     jawOpeningMm: 45.0,
     minClearanceMm: 1.565,
     floorMm: 1.0,
     verdict: 'UNLOCK',
-    badgeText: 'W7.44 STUDY UNLOCK · 1.565 mm (12 SURVIVORS)',
+    badgeText: 'NON-CLINICAL SENSITIVITY (> 40 mm CAP)',
     blockingPair: null,
     deficitMm: null,
     burrLengthMm: 7.0,
-    tiltNote: '10.0° mesial tilt fallback · refused at 40.0 mm (0.088 mm min clr / 0.912 mm deficit), unlocked at 45.0 mm',
-    receiptId: 'W7.44-STUDY-45MM · FDI 44 (12 survivors)',
-    drilledMm: '6.16 / 6.16 mm (Sim Verified)',
+    tiltNote: '10.0° tilt non-clinical historical diagnostic (> 40.0 mm hard clinical cap)',
+    receiptId: 'Non-Clinical Sensitivity Study · Hard Cap = 40.0 mm',
+    drilledMm: 'Diagnostic Geometry Only',
     narrative:
-      'Lower right first premolar with 10.0° mesial tilt: refused fail-closed at 40.0 mm (0.088 mm min clearance, 0.912 mm deficit), then unlocked at 45.0 mm with 12 clean PASS survivors and 1.565 mm min clearance.',
-    calloutMetric: '1.565 mm Clearance @ 45.0 mm · 12 Survivors'
+      'Non-clinical sensitivity exploration on synthetic FDI 44 (> 40.0 mm hard clinical cap). Demonstrates aperture sensitivity only; dentist trajectories pending.',
+    calloutMetric: '1.565 mm @ 45 mm Diagnostic · Non-Clinical'
   },
   {
     id: 'fdi_34_w744',
-    shortLabel: 'FDI 34 · W7.44 45 mm',
-    title: 'FDI 34 — Lower Left First Premolar (W7.44 45.0 mm Unlock: 12 Survivors)',
+    shortLabel: 'FDI 34 · Sensitivity (> 40 mm)',
+    title: 'FDI 34 — Non-Clinical Sensitivity Exploration (> 40.0 mm Diagnostic)',
     fdi: '34',
-    toothLabel: 'Lower Left First Premolar (W7.44 Study)',
+    toothLabel: 'Lower Left First Premolar (Non-Clinical Sensitivity)',
     jointsSi: studyByFdi['34'].joints_si as JointVector5,
     jawOpeningMm: 45.0,
     minClearanceMm: 1.156,
     floorMm: 1.0,
     verdict: 'UNLOCK',
-    badgeText: 'W7.44 STUDY UNLOCK · 1.156 mm (12 SURVIVORS)',
+    badgeText: 'NON-CLINICAL SENSITIVITY (> 40 mm CAP)',
     blockingPair: null,
     deficitMm: null,
     burrLengthMm: 7.0,
-    tiltNote: '10.0° mesial tilt · refused at 40.0 mm (0.088 mm min clr / 0.912 mm deficit), unlocked at 45.0 mm (2.0 mm corridor)',
-    receiptId: 'W7.44-STUDY-45MM · FDI 34 (12 survivors)',
-    drilledMm: '6.29 / 6.29 mm (Sim Verified)',
+    tiltNote: '10.0° tilt non-clinical historical diagnostic (> 40.0 mm hard clinical cap)',
+    receiptId: 'Non-Clinical Sensitivity Study · Hard Cap = 40.0 mm',
+    drilledMm: 'Diagnostic Geometry Only',
     narrative:
-      'Lower left first premolar with 10.0° mesial tilt: refused fail-closed at 40.0 mm (0.088 mm min clearance, 0.912 mm deficit), then unlocked at 45.0 mm W7.44 study opening with 12 clean PASS survivors and 1.156 mm min clearance.',
-    calloutMetric: '1.156 mm Clearance @ 45.0 mm · 12 Survivors'
+      'Non-clinical sensitivity exploration on synthetic FDI 34 (> 40.0 mm hard clinical cap). Clinical opening stays strictly capped at 40.0 mm.',
+    calloutMetric: '1.156 mm @ 45 mm Diagnostic · Non-Clinical'
   },
   {
     id: 'fdi_44_w744',
-    shortLabel: 'FDI 44 · W7.44 45 mm',
-    title: 'FDI 44 — Lower Right First Premolar (W7.44 45.0 mm Unlock: 12 Survivors)',
+    shortLabel: 'FDI 44 · Sensitivity (> 40 mm)',
+    title: 'FDI 44 — Non-Clinical Sensitivity Exploration (> 40.0 mm Diagnostic)',
     fdi: '44',
-    toothLabel: 'Lower Right First Premolar (W7.44 Study)',
+    toothLabel: 'Lower Right First Premolar (Non-Clinical Sensitivity)',
     jointsSi: studyByFdi['44'].joints_si as JointVector5,
     jawOpeningMm: 45.0,
     minClearanceMm: 1.565,
     floorMm: 1.0,
     verdict: 'UNLOCK',
-    badgeText: 'W7.44 STUDY UNLOCK · 1.565 mm (12 SURVIVORS)',
+    badgeText: 'NON-CLINICAL SENSITIVITY (> 40 mm CAP)',
     blockingPair: null,
     deficitMm: null,
     burrLengthMm: 7.0,
-    tiltNote: '10.0° mesial tilt · refused at 40.0 mm (0.088 mm min clr / 0.912 mm deficit), unlocked at 45.0 mm (2.5 mm corridor)',
-    receiptId: 'W7.44-STUDY-45MM · FDI 44 (12 survivors)',
-    drilledMm: '6.16 / 6.16 mm (Sim Verified)',
+    tiltNote: '10.0° tilt non-clinical historical diagnostic (> 40.0 mm hard clinical cap)',
+    receiptId: 'Non-Clinical Sensitivity Study · Hard Cap = 40.0 mm',
+    drilledMm: 'Diagnostic Geometry Only',
     narrative:
-      'Lower right first premolar with 10.0° mesial tilt: refused fail-closed at 40.0 mm (0.088 mm min clearance, 0.912 mm deficit), then unlocked at 45.0 mm W7.44 study opening with 12 clean PASS survivors and 1.565 mm min clearance.',
-    calloutMetric: '1.565 mm Clearance @ 45.0 mm · 12 Survivors'
+      'Non-clinical sensitivity exploration on synthetic FDI 44 (> 40.0 mm hard clinical cap). Clinical opening stays strictly capped at 40.0 mm.',
+    calloutMetric: '1.565 mm @ 45 mm Diagnostic · Non-Clinical'
   }
 ];
 
@@ -469,18 +472,18 @@ export interface StudyToothMarker {
 export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   {
     fdi: '11',
-    label: 'Upper right central incisor',
+    label: 'Upper right central incisor (Synthetic Study)',
     jaw: 'upper',
     tcpBaseMm: studyByFdi['11'].tcp_base_mm as [number, number, number],
     burrAxisUnit: studyByFdi['11'].burr_axis_unit as [number, number, number],
     jointsSi: studyByFdi['11'].joints_si as JointVector5,
-    burrLengthMm: 11.0,
+    burrLengthMm: 12.0,
     nominalClearanceMm: 2.8224,
     preEntryClearanceMm: 1.6725,
     leverArmMm: 163.85,
-    verdict40: 'Refused (16 blocked / 39 unreach.)',
-    mechanism40: 'Clears Home/Entry (1.275 mm), then 7.0 mm short burr lets collet breach floor (0.420 mm clr / 0.580 mm deficit at 6.25/10.21 mm)',
-    w744Study45: 'GUARD-RESMOKE-03 Lock+Plunge PASS (p50 40.4 ms, 342/342 checks); 11 mm burr fixes short-burr collet',
+    verdict40: 'Refused w/ 7 mm tool (synthetic)',
+    mechanism40: 'Synthetic geometry check: clears Home/Entry, then 7.0 mm tool collet breaches 1.000 mm floor (0.420 mm clr)',
+    w744Study45: 'Synthetic study pass with longer commercial tool profile (342/342 checks, p50 40.4 ms) — not clinical validation',
     w744Pass: true,
     w744MinClearanceMm: 1.673,
     presetId: 'fdi_11',
@@ -489,18 +492,18 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   },
   {
     fdi: '14',
-    label: 'Upper right first premolar',
+    label: 'Upper right first premolar (Synthetic Study)',
     jaw: 'upper',
     tcpBaseMm: studyByFdi['14'].tcp_base_mm as [number, number, number],
     burrAxisUnit: studyByFdi['14'].burr_axis_unit as [number, number, number],
     jointsSi: studyByFdi['14'].joints_si as JointVector5,
-    burrLengthMm: 9.0,
+    burrLengthMm: 10.0,
     nominalClearanceMm: 2.2174,
     preEntryClearanceMm: 1.0711,
     leverArmMm: 165.67,
-    verdict40: 'Refused (46 blocked / 9 unreach.)',
-    mechanism40: 'Spindle housing reaches 0.780 mm min clearance to lip_slab at pre_entry (0.220 mm deficit below 1.000 mm floor; +14 tooth hits)',
-    w744Study45: 'Requires longer burr / housing clearance redesign (study-housing-minus3mm / v3.2 frustum profile)',
+    verdict40: 'Refused at 40.0 mm (synthetic)',
+    mechanism40: 'Synthetic benchmark: spindle housing reaches 0.780 mm clearance to lip_slab at pre_entry (0.220 mm deficit)',
+    w744Study45: 'Synthetic geometry diagnostic only — dentist-defined trajectories & clinical validation pending',
     w744Pass: false,
     w744MinClearanceMm: null,
     presetId: 'fdi_14',
@@ -509,18 +512,18 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   },
   {
     fdi: '31',
-    label: 'Lower left central incisor',
+    label: 'Lower left central incisor (Synthetic Study)',
     jaw: 'lower',
     tcpBaseMm: studyByFdi['31'].tcp_base_mm as [number, number, number],
     burrAxisUnit: studyByFdi['31'].burr_axis_unit as [number, number, number],
     jointsSi: studyByFdi['31'].joints_si as JointVector5,
-    burrLengthMm: 9.0,
+    burrLengthMm: 10.0,
     nominalClearanceMm: 1.9011,
     preEntryClearanceMm: 1.8269,
     leverArmMm: 160.26,
-    verdict40: 'Refused (44 Home / 11 other)',
-    mechanism40: 'Spindle housing reaches 0.088 mm min clearance to lip_slab at Home (0.912 mm deficit below 1.000 mm floor; V31-STEP6-PASS-31)',
-    w744Study45: 'Clears Home & Pre-Entry (1.812 mm), then hits 7 mm short-burr collet (6.75 / 8.31 mm) → needs 9 mm burr',
+    verdict40: 'Refused at Home (0.088 mm graze)',
+    mechanism40: 'Spindle grazed lip_slab by 0.088 mm at Home (16.2 mm standoff, 2 bisection steps); PE/EN/TG stayed +7.93 to +9.89 mm clear',
+    w744Study45: 'Non-clinical aperture sensitivity diagnostic only (> 40.0 mm hard clinical cap); dentist trajectories pending',
     w744Pass: false,
     w744MinClearanceMm: 1.812,
     presetId: 'fdi_31',
@@ -529,7 +532,7 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   },
   {
     fdi: '34',
-    label: 'Lower left first premolar',
+    label: 'Lower left first premolar (Synthetic Study)',
     jaw: 'lower',
     tcpBaseMm: studyByFdi['34'].tcp_base_mm as [number, number, number],
     burrAxisUnit: studyByFdi['34'].burr_axis_unit as [number, number, number],
@@ -538,9 +541,9 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
     nominalClearanceMm: 2.3367,
     preEntryClearanceMm: 0.3591,
     leverArmMm: 140.31,
-    verdict40: 'Refused (50 Home / 5 unreach.)',
-    mechanism40: 'Spindle housing reaches 0.088 mm min clearance to lip_slab at Home (0.912 mm deficit below 1.000 mm floor; fast_tier_empty)',
-    w744Study45: '12 clean PASS survivors (min_clr 1.156 mm, 2.0 mm corridor, 6.29 / 6.29 mm)',
+    verdict40: 'Refused at Home (fast_tier_empty)',
+    mechanism40: 'Synthetic 10° tilt lockout at locked 40.0 mm cap (50 blocked at Home, 5 unreachable; planner_executed: false)',
+    w744Study45: 'Non-clinical > 40 mm aperture sensitivity diagnostic only (1.156 mm) — not clinical reachability',
     w744Pass: true,
     w744MinClearanceMm: 1.156,
     presetId: 'fdi_34',
@@ -549,7 +552,7 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   },
   {
     fdi: '42',
-    label: 'Lower right lateral incisor',
+    label: 'Lower right lateral incisor (Synthetic Study)',
     jaw: 'lower',
     tcpBaseMm: studyByFdi['42'].tcp_base_mm as [number, number, number],
     burrAxisUnit: studyByFdi['42'].burr_axis_unit as [number, number, number],
@@ -558,9 +561,9 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
     nominalClearanceMm: 2.1376,
     preEntryClearanceMm: 1.8162,
     leverArmMm: 138.14,
-    verdict40: 'Refused (52 Home / 3 unreach.)',
-    mechanism40: 'Spindle housing reaches 0.088 mm min clearance to lip_slab at Home (0.912 mm deficit below 1.000 mm floor; J5 yaw < 1.000 mm past +2.5°)',
-    w744Study45: '28 clean PASS survivors (min_clr 1.791 mm, 7.0 mm corridor, 6.00 / 6.00 mm)',
+    verdict40: 'Refused at Home (40.0 mm cap)',
+    mechanism40: 'Synthetic geometry refused fail-closed at locked 40.0 mm clinical opening cap (52 Home / 3 unreachable)',
+    w744Study45: 'Non-clinical > 40 mm aperture sensitivity diagnostic only (1.791 mm) — not clinical reachability',
     w744Pass: true,
     w744MinClearanceMm: 1.791,
     presetId: 'fdi_42',
@@ -569,7 +572,7 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   },
   {
     fdi: '44',
-    label: 'Lower right first premolar',
+    label: 'Lower right first premolar (Synthetic Study)',
     jaw: 'lower',
     tcpBaseMm: studyByFdi['44'].tcp_base_mm as [number, number, number],
     burrAxisUnit: studyByFdi['44'].burr_axis_unit as [number, number, number],
@@ -578,9 +581,9 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
     nominalClearanceMm: 2.763,
     preEntryClearanceMm: 1.2504,
     leverArmMm: 162.45,
-    verdict40: 'Refused (52 Home / 3 unreach.)',
-    mechanism40: 'Spindle housing reaches 0.088 mm min clearance to lip_slab at Home (0.912 mm deficit below 1.000 mm floor)',
-    w744Study45: '12 clean PASS survivors (min_clr 1.565 mm, 2.5 mm corridor, 6.16 / 6.16 mm)',
+    verdict40: 'Refused at Home (40.0 mm cap)',
+    mechanism40: 'Synthetic 10° tilt geometry refused fail-closed at locked 40.0 mm clinical opening cap (52 Home / 3 unreachable)',
+    w744Study45: 'Non-clinical > 40 mm aperture sensitivity diagnostic only (1.565 mm) — not clinical reachability',
     w744Pass: true,
     w744MinClearanceMm: 1.565,
     presetId: 'fdi_44',
@@ -589,7 +592,7 @@ export const STUDY_TEETH_DATA: StudyToothMarker[] = [
   }
 ];
 
-// ---------- Act 1: Iceberg Metrics & Commit Velocity ----------
+// ---------- Act 1: Physical Accuracy & Safety Bounds (Zero Vanity LOC Metrics) ----------
 
 export interface IcebergMetric {
   id: string;
@@ -604,43 +607,52 @@ export interface IcebergMetric {
 
 export const ICEBERG_METRICS: IcebergMetric[] = [
   {
-    id: 'commits',
-    value: 3882,
-    label: 'Git Commits',
-    sublabel: '24 Jul – 10 Dec 2026 (~4.5 mo)',
+    id: 'fk_parity',
+    value: 0.001,
+    decimals: 3,
+    prefix: '< ',
+    suffix: ' mm',
+    label: '5/5 Tool Profile FK Parity',
+    sublabel: 'MoveIt2 /compute_fk <= 7.7e-8 mm · 7/10/12/15/18 mm',
     accent: 'cyan'
   },
   {
-    id: 'loc',
-    value: 797436,
-    label: 'Executable LOC',
-    sublabel: '1,045,389 total tracked lines · 3,256 files',
-    accent: 'cyan'
-  },
-  {
-    id: 'tests',
-    value: 11288,
-    label: 'Automated Tests',
-    sublabel: '11,132 Python + 156 C++ GoogleTests',
-    accent: 'emerald'
-  },
-  {
-    id: 'latency',
-    value: 40.4,
-    decimals: 1,
-    suffix: ' ms',
-    label: 'C++ Guard p50 Latency',
-    sublabel: 'p95 58.6 ms · 342/342 checks · 0 false refusals',
-    accent: 'emerald'
-  },
-  {
-    id: 'floor',
-    value: 0.088,
+    id: 'guard_floor',
+    value: 1.0,
     decimals: 3,
     suffix: ' mm',
-    label: 'Honest Refusal Precision',
-    sublabel: 'Fail-closed against immutable 1.000 mm floor',
-    accent: 'crimson'
+    label: 'Immutable C++ Guard Floor',
+    sublabel: 'p50 40.4 ms · ~1e-14 mm FCL parity · fail-closed',
+    accent: 'emerald'
+  },
+  {
+    id: 'reg_tre',
+    value: 1.0,
+    decimals: 2,
+    prefix: '≤ ',
+    suffix: ' mm',
+    label: 'Registration TRE & Drift Gate',
+    sublabel: 'FRE ≤ 0.75 mm · auto-refuses > 1.00 mm opening drift',
+    accent: 'cyan'
+  },
+  {
+    id: 'tcp_tube',
+    value: 0.5,
+    decimals: 2,
+    prefix: '≤ ',
+    suffix: ' mm',
+    label: '50 Hz Real-Bus TCP Tube',
+    sublabel: '15–20 Hz async FCL guard · STEP10B=False build lock',
+    accent: 'emerald'
+  },
+  {
+    id: 'opening_cap',
+    value: 40.0,
+    decimals: 1,
+    suffix: ' mm',
+    label: 'Hard Clinical Opening Cap',
+    sublabel: 'Template OFF default · 3D fiducial pick <= 0.027 mm',
+    accent: 'amber'
   }
 ];
 
@@ -712,24 +724,24 @@ export const CLINICAL_WORKFLOW_STEPS: WorkflowStep[] = [
   {
     step: '3',
     shortTitle: 'TMJ 40 mm',
-    fullTitle: '3 · Virtual Bilateral TMJ Mouth Opening',
+    fullTitle: '3 · Virtual Bilateral TMJ Mouth Opening (Hard 40.0 mm Cap)',
     clinicianStage: '2 · CBCT & Targets',
     modules: ['case_foundation_opening_preview.py', 'cbct_opening_policy.py'],
     inputs: 'Closed-mouth mandible mesh rotated around bilateral TMJ hinge axis',
-    mathGates: ['Locked clinical default: 40.0 mm incisor gap', 'Hard production ceiling: 46.0 mm (preview 20–60 mm)'],
+    mathGates: ['Hard clinical cap: 40.0 mm incisor gap (sole opening authority)', 'Any > 40.0 mm exploration strictly non-clinical diagnostic'],
     failureGuard: 'Uncommitted preview blocks Step 4A; switching to 2D-only auto-discards preview to stop double-mandible ghosting.',
-    highlightBadge: '40.0 mm Locked'
+    highlightBadge: '40.0 mm Hard Cap'
   },
   {
     step: '4',
     shortTitle: 'C_traj Gate',
-    fullTitle: '4A/4B · Zero-Click Auto-Trajectory & Support Arch',
+    fullTitle: '4A/4B · Zero-Click Auto-Trajectory & Blind Study Hooks',
     clinicianStage: '2 · CBCT & Targets',
     modules: ['DENTOAutoTrajectory.py', 'DENTOTrajectoryGeometry.py', 'DENTOEntryHeight.py'],
     inputs: 'Target FDI tooth, pulp status (P●/P○/P?), PCA axis tilt × azimuth fan (up to 6 trajectories/tooth)',
     mathGates: [
       'C_traj = min(C_seg, C_path, C_plan) — GREEN ≥ 0.80, AMBER ≥ 0.50, RED < 0.50',
-      'Locked 90° TCP constant (DC-7=A)'
+      '90° Touch-Tool Transform + Blind-Study evaluation hooks (dentist trajectories pending)'
     ],
     failureGuard: 'Hard-Red gate blocks auto-accept if clearance < 1.000 mm, critical nerve/sinus violated, or opening > 40.0 mm.',
     highlightBadge: 'C_traj Hard-Red'
@@ -737,27 +749,27 @@ export const CLINICAL_WORKFLOW_STEPS: WorkflowStep[] = [
   {
     step: '5',
     shortTitle: 'Fiducials',
-    fullTitle: '5A/5B/5C · Dual-Jaw Composite Fiducials & STL Template',
+    fullTitle: '5C · Authoritative 3D Opened-Jaw Fiducials (Template DEFAULT OFF)',
     clinicianStage: '3 · Simulation Studio',
-    modules: ['widget_step5_fiducials.py', 'DENTOTemplateGeometry.py', 'DENTOGuideGeometry.py'],
-    inputs: 'Per-jaw U# / L# 1.0 mm composite spheres with opt-in 3.0 mm ROI CBCT HU-centroid snap',
+    modules: ['widget_step5_fiducials.py', 'DENTOGuideGeometry.py'],
+    inputs: 'Direct 4A → 5C → 6 flow (Template DEFAULT OFF): per-jaw U#/L# 1.0 mm spheres with <= 0.027 mm 3D pick + safe CBCT snap (<= 1.5 mm, 1-click revert)',
     mathGates: ['3D spread-point geometry advisor', 'Shared Step8RegistrationSession JSON persistence (zero drift)'],
-    failureGuard: 'Final Geometry Verification enforces zero FAIL rows before STL export; 5C stays independent of optional template.',
-    highlightBadge: '1.0 mm U#/L# Spheres'
+    failureGuard: 'Final Geometry Verification enforces zero FAIL rows; optional template remains decoupled and OFF by default.',
+    highlightBadge: 'Template OFF · <= 0.027 mm'
   },
   {
     step: '6',
     shortTitle: 'FCL + C++ Guard',
-    fullTitle: '6A Fast Screen → 6B Guarded Production MoveIt Plan',
+    fullTitle: '6A Fast Screen → 6B Guarded MoveIt Plan (5 Commercial Tool Profiles)',
     clinicianStage: '3 · Simulation Studio',
     modules: ['DENTOStep6Planning.py', 'feasibility_advisor.py', 'collision_guard.cpp'],
-    inputs: 'Forehead Base (50.6 mm standoff), immutable SHA-256 task snapshot, 18 actuator collision bodies',
+    inputs: 'Forehead Base (50.6 mm standoff), immutable SHA-256 task snapshot, 5/5 tool profiles (7/10/12/15/18 mm, ~5.5 s automated switch)',
     mathGates: [
-      'Immutable ≥ 1.000 mm clearance floor + 1.0 mm MoveIt robot padding',
+      'Immutable ≥ 1.000 mm clearance floor + ~1e-14 mm C++ FCL parity',
       'Certified-far AABB + swept-segment bisection (1 mm tool / 2 mm housing)'
     ],
     failureGuard: '6A never grants motion authority; zero survivors keeps Accept & Drill Preview permanently disabled (0 mm drilled).',
-    highlightBadge: 'p50 40.4 ms Guard'
+    highlightBadge: '5/5 Tools · p50 40.4 ms'
   },
   {
     step: '7',
@@ -766,45 +778,45 @@ export const CLINICAL_WORKFLOW_STEPS: WorkflowStep[] = [
     clinicianStage: '4 · Preview & Guarded Plan',
     modules: ['widget_step6_drill_preview.py', 'widget_step6_stage_7b.py', 'failure_panel_diagnostics.py'],
     inputs: 'Passing 6-step guarded sequence (7A) or quarantined refusal evidence (7B)',
-    mathGates: ['4 synchronized 3D views (0.5x–8x playback)', '7B ghost pose + First Contact / Worst jump + exact deficit mm'],
+    mathGates: ['4 synchronized 3D views (0.5x–8x playback)', '7B ghost pose + First Contact / Worst jump + exact graze/deficit mm'],
     failureGuard: 'Diagnostic-only isolation: 7B can NEVER unlock Accept, Play, or hardware execution.',
     highlightBadge: 'Quarantined 7B'
   },
   {
     step: '8',
-    shortTitle: 'Kabsch TRE',
-    fullTitle: '8A Dual-Jaw Kabsch Registration & 8B Kinematics Sim',
+    shortTitle: 'Kabsch & Drift',
+    fullTitle: '8A Dual-Jaw Kabsch + Post-Reg Drift Gate & 8B Pure Kinematics Sim',
     clinicianStage: '5 · Registration',
     modules: ['widget_step8_wizard.py', 'step8_registration_core.py', 'step8_touch_tool.py'],
-    inputs: '≥ 5 tactile touches on U#/L# 1.0 mm composite spheres (Setup → Mark → Touch → Review → Accept)',
+    inputs: '≥ 5 tactile touches on U#/L# 1.0 mm spheres + pure Python+NumPy v3.1 kinematics simulation (no dynamics)',
     mathGates: [
-      'Proper Rigid Kabsch SVD (det = +1, no scale/reflection)',
-      'FRE ≤ 0.75 mm, Fitzpatrick–West analytical TRE ≤ 1.00 mm, LOO outlier residuals'
+      'Proper Rigid Kabsch SVD (det = +1), FRE ≤ 0.75 mm, bias-inclusive TRE ≤ 1.00 mm',
+      'Post-registration replanning auto-refuses > 1.00 mm implied-opening drift'
     ],
-    failureGuard: 'Hard-blocks < 5 spheres; auto-drop forbidden; SHA-256 signed receipt re-solved to 1e-6 mm on reload.',
-    highlightBadge: 'FRE ≤ 0.75 mm'
+    failureGuard: 'Hard-blocks < 5 spheres; auto-drop forbidden; > 1.00 mm implied-opening drift forces fail-closed refusal.',
+    highlightBadge: 'Auto-Refuse > 1.00 mm'
   },
   {
     step: '9',
-    shortTitle: 'SimBus HAL',
-    fullTitle: '9 · Optional Fake-Hardware Pure Sim & Gamepad Jog',
+    shortTitle: 'SimBus + RealBus',
+    fullTitle: '9 · Unified Motor-Bus Driver (SimBus / OBSERVE) & Track H Error Sim',
     clinicianStage: '5 · Registration',
-    modules: ['widget_step9_fake_hw_sim.py', 'dentobot_hw/sim_bus.py'],
-    inputs: 'EEPROM-seeded SimBus (measured STS3215 dumps) + 50 Hz Fritsch–Carlson monotone cubic executor',
-    mathGates: ['Strictly SIM_ONLY namespace (/dentobot_hw_sim)', 'Opt-in haptics default OFF at every startup'],
-    failureGuard: 'Step 10 never reads or trusts Step 9 evidence (direct 8 → 10 clinical authority path).',
-    highlightBadge: 'SIM_ONLY Sandbox'
+    modules: ['widget_step9_fake_hw_sim.py', 'dentobot_hw/realbus.py', 'dentobot_hw/sim_bus.py'],
+    inputs: 'EEPROM-seeded SimBus + realbus OBSERVE mode, 50 Hz <= 0.50 mm TCP tube, 15–20 Hz async FCL guard',
+    mathGates: ['Quantization-aware encoder-jitter tolerance', '50 Hz Fritsch–Carlson monotone cubic executor'],
+    failureGuard: 'Step 10 never reads or trusts Step 9 sim evidence; powered arming stays locked in build.',
+    highlightBadge: '50 Hz <= 0.50 mm Tube'
   },
   {
     step: '10',
-    shortTitle: '7-Gate HW',
-    fullTitle: '10A Blocking 7-Gate HW Handshake → 10B Measured Twin',
+    shortTitle: '10A Handshake',
+    fullTitle: '10A Read-Only 7-Gate HW Handshake → 10B Locked in Build',
     clinicianStage: '6 · Execution Monitor',
     modules: ['widget_step10_hw_handshake.py', 'widget_step10_realtime_view.py'],
-    inputs: '7 readiness gates (H1–H9 + E-stop + bench sign-off + fresh REAL_HARDWARE receipt)',
-    mathGates: ['0.25 s serial watchdog + deadman pedal + pneumatic pressure interlock', '50 Hz encoder tracking monitor'],
-    failureGuard: 'Fail-closed lock in current build: Connect Physical disabled, zero serial/socket imports, auto-close on any stale check.',
-    highlightBadge: 'Fail-Closed Lock'
+    inputs: 'Read-only bus telemetry & readiness gates (physical bench commissioning pending)',
+    mathGates: ['0.25 s serial watchdog + deadman pedal + pneumatic pressure interlock', '75/75 live-guarded stress run (85 min, 0 restarts)'],
+    failureGuard: 'Fail-closed build lock (STEP10B=False): powered execution disabled until physical bench commissioning completes.',
+    highlightBadge: 'STEP10B=False Lock'
   }
 ];
 
@@ -826,50 +838,50 @@ export interface ArchNode {
 export const ARCHITECTURE_NODES: ArchNode[] = [
   {
     id: 'dentostudio',
-    title: 'DentoStudio (SlicerCAT)',
-    subtitle: 'Zero-ROS Branded Clinical Shell',
+    title: 'Active PoC: 3D Slicer 5.10 + ROS 2',
+    subtitle: 'Current Live Clinical PoC Runtime (slicer_ros2)',
     layer: 'frontend',
-    badge: 'Q-W8-P3-ARCH-01 = AAA',
+    badge: 'ACTIVE POC RUNTIME',
     accent: 'cyan',
-    latency: '60 fps Qt / 3D MPR',
-    failClosedContract: 'CMakeLists.txt refuses to configure if SlicerROS2 is bundled; zero AI libs & zero serial drivers inside UI.',
-    verifiedEvidence: '976 manifest-locked GUI controls (Testing/gui_button_manifest.csv) · 6-stage clinician rail + session-only R&D toggle.',
+    latency: '60 fps Qt / 3D MPR · 0.46 s export',
+    failClosedContract: 'Active PoC runs directly on 3D Slicer 5.10 + slicer_ros2 with Template DEFAULT OFF (4A → 5C → 6) and Step 10B locked False.',
+    verifiedEvidence: '75/75 live-guarded automated stress run (85 min, 0 restarts, flat 0.46 s median export) · 3-PID save-close-reopen parity 1.4e-14 mm.',
     keySpecs: [
-      'Standalone C++ SlicerCAT pattern (NousNav architecture)',
-      'Zero SlicerROS2 compile coupling',
-      '3 QSS themes (Dark / Light / High-Contrast)',
-      'Deterministic zero-LLM DC-6 report & handover exporter'
+      'Active PoC: 3D Slicer 5.10 + slicer_ros2 runtime',
+      '3 themes (Dark / Light / High-Contrast) + Diagnostics Hub',
+      'Deterministic zero-LLM export report bundles',
+      'Isolated Parallel Prototype: DentoStudio (SlicerCAT, post-PoC evaluation branch — not live PoC)'
     ]
   },
   {
     id: 'relay',
-    title: '127.0.0.1:47811 JSON Relay',
-    subtitle: 'dentobot_json_relay.py · 9 ROS 2 Topics',
+    title: 'DentoStudio Prototype (Post-PoC)',
+    subtitle: 'Isolated Parallel SlicerCAT + :47811 Bridge Branch',
     layer: 'bridge',
-    badge: '20 Hz TF · 0.5 s HB',
-    accent: 'cyan',
+    badge: 'ISOLATED PROTOTYPE',
+    accent: 'amber',
     latency: '0.5 s heartbeat / 2.0 s drop',
-    failClosedContract: 'Zero-synthesis transport: 1 loopback client only; disconnect purges cache and NEVER synthesizes hold/zero commands.',
-    verifiedEvidence: 'Protocol dentobot.localhost_json_bridge.v1 · 20 Hz base_link→TCP stream rejected if age > 0.25 s.',
+    failClosedContract: 'Strictly isolated parallel prototype gated for post-PoC adoption only after head-to-head comparison studies; zero command synthesis on :47811.',
+    verifiedEvidence: 'All 5 slices (B3.1–B3.5 @ 031f7ba6a) closed — 9/9 vs 4/9 legacy in deterministic head-to-head harness; 0 SlicerROS2 coupling in prototype branch.',
     keySpecs: [
-      'Numeric loopback 127.0.0.1:47811 only (8 MB max frame)',
-      '1:1 mapping onto exact 9 ROS 2 topics',
-      '0.5 s max outbound queue age',
-      'Rejects stale ee_pose samples > 0.25 s'
+      'Not the active PoC runtime — isolated evaluation branch',
+      'Numeric loopback 127.0.0.1:47811 zero-synthesis relay',
+      'Rejects stale ee_pose samples > 0.25 s',
+      'Gated behind head-to-head comparison before any PoC swap'
     ]
   },
   {
     id: 'supervisor',
     title: 'Native Backend Supervisor',
-    subtitle: 'Docker-Free ROS 2 Jazzy Orchestrator',
+    subtitle: 'ROS 2 Jazzy Process & Guard Watchdog',
     layer: 'supervisor',
     badge: 'DEGRADED_GUARD_DOWN',
     accent: 'amber',
     latency: '0.5 s poll · 5.0 s freshness',
     failClosedContract: 'Latched guard failure: if collision_guard exits or fails health checks, latches DEGRADED_GUARD_DOWN until full restart.',
-    verifiedEvidence: 'tools/native_backend/dentobot_backend_supervisor.py · eliminates Docker & WSLg GPU pass-through friction.',
+    verifiedEvidence: 'tools/native_backend/dentobot_backend_supervisor.py · 5/5 commercial tool profiles switch cleanly (~5.5 s) with live guard heartbeat.',
     keySpecs: [
-      'Supervises collision_guard, planner, ros_json_relay',
+      'Supervises collision_guard, planner & telemetry services',
       'States: STARTING → READY → DEGRADED_GUARD_DOWN → STOPPED',
       'Client planners refuse unless status file is READY & ≤ 5.0 s fresh',
       'Isolated OS process groups with 5.0 s clean teardown'
@@ -878,18 +890,18 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
   {
     id: 'guard',
     title: 'C++ MoveIt Collision Guard',
-    subtitle: 'collision_guard.cpp + 7 Pure C++ Headers',
+    subtitle: 'collision_guard.cpp + Pure C++ Geometry Headers',
     layer: 'guard',
-    badge: 'p50 40.4 ms · 156 GTests',
+    badge: 'p50 40.4 ms · ~1e-14 mm FCL',
     accent: 'emerald',
-    latency: 'p50 40.4 ms / p95 58.6 ms',
-    failClosedContract: 'Immutable 1.000 mm floor; any NaN/Inf/empty mesh/non-rigid transform immediately refuses; allow_trajectory_execution: False.',
-    verifiedEvidence: 'GUARD-RESMOKE-03 (30 Nov 2026): 342/342 checks, 0 false refusals · 156 C++ GoogleTest cases across 7 suites.',
+    latency: 'p50 40.4 ms / 15–20 Hz async',
+    failClosedContract: 'Immutable 1.000 mm floor; any NaN/Inf/empty mesh/non-rigid transform immediately refuses; physical execution locked False.',
+    verifiedEvidence: 'Compiled guard verified 1.000064 mm PASS / 0.999039 mm REFUSED (8/8 Jazzy ctest, -33.3% ClearApproach queries) · MoveIt2 /compute_fk <= 7.7e-8 mm across 5/5 tools (7–18 mm).',
     keySpecs: [
       'Certified-far AABB lower bound (≥ 10 mm) skips distant pairs with proof',
       'Swept-segment bisection (C-02a): 1.0 mm tool / 2.0 mm housing, depth ≤ 12',
       'Continuous certificate: d(a) + d(b) - T > 2 × 1.000 mm',
-      'Independent MoveIt PlanningScene with 18 actuator collision links'
+      '15–20 Hz async FCL guard integrated with unified realbus execution path'
     ]
   },
   {
@@ -897,7 +909,7 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
     title: 'Isolated AI Inference Venv',
     subtitle: 'dentobot_inference · TotalSegmentator 2.16',
     layer: 'ai',
-    badge: 'Tasks 298→115→113',
+    badge: '60 Labels · External Venv',
     accent: 'cyan',
     latency: 'CUDA 13.0 RTX / Explicit CPU',
     failClosedContract: 'Cache-only weight guard (never downloads at runtime); explicit --device contract (no silent CPU fallback).',
@@ -911,19 +923,19 @@ export const ARCHITECTURE_NODES: ArchNode[] = [
   },
   {
     id: 'hardware',
-    title: 'Quarantined Hardware Bus',
-    subtitle: '5× Feetech STS3215 (IDs 2–6) + Sim-First HAL',
+    title: 'Unified RealBus + SimBus HAL',
+    subtitle: '5× Feetech STS3215 (IDs 2–6) · SimBus Verified',
     layer: 'hardware',
-    badge: 'READ-ONLY · TORQUE OFF',
+    badge: 'SIMBUS VERIFIED · ARMING LOCKED',
     accent: 'crimson',
-    latency: '50 Hz Executor · 1 Mbps STS',
-    failClosedContract: 'HardwareBackend is an unconstructible refusal stub; read_servo_bus.py permits ONLY PING (0x01) + READ (0x02) opcodes.',
-    verifiedEvidence: 'Live bus snapshot (24 Nov 2026): 5× STS3215 FW 3.9, 12.2–12.3 V, 31–34 °C · caught real ID 2 vs ID 4 EEPROM mismatch (D6).',
+    latency: '50 Hz <= 0.50 mm TCP Tube',
+    failClosedContract: 'Software-verified on SimBus; physical arming locked in build (STEP10B=False); read-only OBSERVE allows PING (0x01) + READ (0x02) only.',
+    verifiedEvidence: 'Unified realbus driver with single-axis proof, quantization-aware encoder-jitter tolerance, and 50 Hz <= 0.50 mm TCP tube; physical bench commissioning pending.',
     keySpecs: [
       '3 position-mode (IDs 3,5,6) + 2 wheel-mode (IDs 2,4) matching 3R+2P',
-      'hw_prep: E-stop, 0.25 s serial watchdog, foot-pedal deadman, air interlock',
+      'Read-only Step 10A handshake + E-stop, 0.25 s watchdog, deadman pedal',
       '50 Hz Fritsch–Carlson monotone cubic trajectory executor',
-      'C0–C11 commissioning separates sim vs physical SHA-256 receipts'
+      'C0–C11 commissioning: software-verified on SimBus; physical bench pending'
     ]
   }
 ];
@@ -971,115 +983,115 @@ export const KEYNOTE_ACTS: KeynoteActMeta[] = [
   {
     index: 0,
     id: 'act-1',
-    shortLabel: '01 · Iceberg',
-    title: 'The Invisible Iceberg',
-    subtitle: '5 Servos on a Bench. ~800,000 Lines of Verifiable Surgical Safety Beneath.',
+    shortLabel: '01 · Bounds',
+    title: 'Verified Physical Accuracy & Safety Bounds',
+    subtitle: 'Scoped Kinematics Parity, Fail-Closed Collision Geometry & Registration Safety Gates',
     durationHint: '2 min',
     speakerHook:
-      'Open with the visual contrast: people see 5 Feetech servos and two leadscrews, but hardware only creates workspace — software intelligence creates the safety boundary.',
+      'Lead with verifiable physical bounds rather than software volume: < 0.001 mm FK parity across 5 tool profiles, 1.000 mm immutable collision floor, <= 1.00 mm TRE & opening-drift refusal, and <= 0.50 mm 50 Hz TCP tracking.',
     talkingPoints: [
-      'Built in 4.5 months (24 Jul – 10 Dec 2026): 3,882 commits, 797,436 executable LOC across 3,256 tracked files.',
-      'Verification isn’t an afterthought: 11,132 Python tests + 156 C++ GoogleTests + 976 manifest-locked GUI controls.',
-      'Real-time safety at 40.4 ms median (58.6 ms p95) with zero false refusals across 342 checks.'
+      '5/5 commercial tool profiles (7 / 10 / 12 / 15 / 18 mm) verified at <= 7.7e-8 mm MoveIt2 /compute_fk parity with ~5.5 s automated switching.',
+      'Immutable 1.000 mm C++ collision floor (~1e-14 mm FCL parity, 40.4 ms median latency) + 75/75 live-guarded automated stress run (85 min, 0 restarts).',
+      'Software-verified on SimBus; physical arming stays locked in build (STEP10B=False) while physical bench commissioning & dentist trajectory validation are pending.'
     ],
     profNiravQA: {
-      q: 'Why so many tests and lines of code for a 5-DOF research prototype?',
-      a: 'Because turning a 5-DOF arm into a medical system means proving fail-closed behavior at every boundary — CBCT integrity, AI isolation, C++ collision completeness, Kabsch registration residuals, and hardware interlocks.'
+      q: 'Which parts are physically validated vs software-verified today?',
+      a: 'Kinematics (< 0.001 mm FK parity), C++ FCL guard (~1e-14 mm), Kabsch/opening-drift gates, and SimBus/OBSERVE motor telemetry are software-verified. Physical bench commissioning and clinician-defined trajectories remain explicitly pending.'
     }
   },
   {
     index: 1,
     id: 'act-2',
     shortLabel: '02 · Pipeline',
-    title: 'End-to-End Clinical Pipeline',
-    subtitle: 'Steps 0 → 10: From SHA-256 Sealed .dentocase to Fail-Closed Hardware Handshake',
+    title: 'End-to-End Engineering Pipeline',
+    subtitle: 'Steps 0 → 10: Template-Off 3D Fiducials, 40.0 mm Hard Cap & Opening-Drift Refusal',
     durationHint: '3 min',
     speakerHook:
-      'Walk horizontally across Steps 0 to 10, emphasizing how the Clinician 6-Stage Rail hides Slicer complexity while enforcing hard mathematical gates at every transition.',
+      'Walk the active PoC pipeline on 3D Slicer 5.10 + ROS 2: Template is now DEFAULT OFF (4A → 5C → 6), opening is hard-capped at 40.0 mm, and post-registration replanning auto-refuses > 1.00 mm opening drift.',
     talkingPoints: [
-      'Step 2 isolates TotalSegmentator (tasks 298→115→113, 60 labels) in an external CUDA venv — zero AI libs inside Slicer.',
-      'Step 3 locks TMJ mouth opening at 40.0 mm (hard ceiling 46.0 mm); Step 4 gates Auto-Trajectory with C_traj = min(C_seg, C_path, C_plan).',
-      'Step 5C & Step 8A share one exact JSON session for 1.0 mm composite spheres, solving proper rigid Kabsch SVD + Fitzpatrick–West TRE.'
+      'Step 3 is the sole opening authority with a hard 40.0 mm clinical cap; Step 5C uses authoritative 3D opened-jaw fiducial picking (<= 0.027 mm) with safe CBCT snap (<= 1.5 mm, 1-click revert).',
+      'Step 8A enforces dual-jaw Kabsch SVD (FRE ≤ 0.75 mm, TRE ≤ 1.00 mm) and auto-refuses > 1.00 mm implied-opening drift; Step 8B runs pure Python+NumPy kinematics simulation (no dynamics).',
+      'Step 9/10 run the unified realbus driver (OBSERVE, 50 Hz <= 0.50 mm TCP tube, 15–20 Hz async FCL guard) with Step 10B powered execution locked False in build.'
     ],
     profNiravQA: {
-      q: 'How do you prevent registration drift or a bad fiducial touch from corrupting the drill axis?',
-      a: 'Step 8A requires ≥ 5 spheres (6–8 recommended), enforces FRE ≤ 0.75 mm and bias-inclusive TRE ≤ 1.00 mm, computes Leave-One-Out residuals to flag outliers without auto-dropping, and re-solves the SHA-256 receipt to 1e-6 mm on reload.'
+      q: 'How do you prevent unmeasured jaw opening shift from corrupting registration?',
+      a: 'Step 8A isolates U#/L# per-jaw frames, enforces FRE ≤ 0.75 mm and bias-inclusive TRE ≤ 1.00 mm, and post-registration replanning automatically refuses any > 1.00 mm implied-opening drift.'
     }
   },
   {
     index: 2,
     id: 'act-3',
-    shortLabel: '03 · 3D Stage',
-    title: 'Live 3D Glass-Box Theatre',
-    subtitle: 'Real URDF 5-DOF Kinematics, 0.088 mm Honest Refusal & 45.0 mm Feedback Unlock',
+    shortLabel: '03 · 3D URDF',
+    title: 'Live 3D URDF v3.1 & 5 Tool Profiles',
+    subtitle: 'Interactive 5-DOF R-P-P-R-R Kinematics, 7/10/12/15/18 mm Tools & Synthetic Geometry Study',
     durationHint: '4 min',
     speakerHook:
-      'Click FDI 31 first and hit Play Trajectory! Let the audience watch the real 5-DOF arm freeze fail-closed at 0.088 mm on the lip_slab, then click W7.44 45.0 mm Unlock to show the software-to-hardware feedback loop.',
+      'Switch across all 5 commercial tool profiles (7/10/12/15/18 mm) and jog J1–J5 live. All tooth poses are strictly synthetic engineering geometry benchmarks — never clinical reachability claims.',
     talkingPoints: [
-      'Every joint position in this 3D stage is computed directly from the authentic v3.1 URDF serial chain (R-P-P-R-R) in coreMath.json.',
-      'FDI 31 Golden Demo: when we upgraded from clean CAD v1 to honest v3.1 (+18 actuator collision links), the guard caught a 0.088 mm spindle-to-lip-slab conflict at Home.',
-      'Instead of weakening the 1.000 mm floor, DentoBot refuses motion (0 mm drilled) and hands mechanical engineers exact redesign targets (45.0 mm study unlocks 52 survivors across FDI 42/34/44).'
+      'Every joint position in this 3D stage is computed directly from the URDF v3.1 serial chain (R-P-P-R-R) in coreMath.json.',
+      'FDI 31 historical Home refusal: spindle grazed lip_slab by 0.088 mm at Home (16.2 mm standoff, 2 bisection steps), while PE/EN/TG stayed +7.93 to +9.89 mm clear.',
+      '40.0 mm is the hard clinical opening cap; dragging the slider past 40.0 mm is flagged as non-clinical sensitivity exploration only.'
     ],
     profNiravQA: {
-      q: 'Why celebrate a 0/6 refusal at 40.0 mm instead of tuning the demo to pass?',
-      a: 'Anyone can make a simulation pass by shrinking collision meshes or loosening a threshold. Catching a 0.088 mm mechanical bottleneck BEFORE cutting metal or touching a phantom is the single highest-value proof of a safety-critical architecture.'
+      q: 'Are these tooth trajectories validated clinical endodontic access paths?',
+      a: 'No — these are synthetic engineering geometry studies used strictly to stress-test kinematics and the C++ collision guard. Clinician-defined trajectories and clinical validation are pending.'
     }
   },
   {
     index: 3,
     id: 'act-4',
     shortLabel: '04 · Safety Arch',
-    title: 'Safety & Architecture Blueprint',
-    subtitle: 'Zero-ROS SlicerCAT · Loopback Relay · Native Supervisor · C++ Collision Guard',
+    title: 'Active PoC vs Isolated Prototype Architecture',
+    subtitle: '3D Slicer 5.10 + ROS 2 Active PoC · C++ Collision Guard · Unified RealBus (Arming Locked)',
     durationHint: '3 min',
     speakerHook:
-      'Click the Native Backend Supervisor and C++ Collision Guard nodes to explain how we removed Docker & SlicerROS2 while actually strengthening fail-closed guarantees.',
+      'Keep runtime boundaries crystal clear: 3D Slicer 5.10 + slicer_ros2 is the active PoC runtime, while standalone DentoStudio (SlicerCAT + :47811) is an isolated parallel prototype gated for post-PoC evaluation.',
     talkingPoints: [
-      'DentoStudio (SlicerCAT) refuses to even CMake-configure if SlicerROS2 is bundled; it talks over 127.0.0.1:47811 with a 0.5 s heartbeat and zero command synthesis.',
-      'Docker-free Native Supervisor latches DEGRADED_GUARD_DOWN if the C++ guard ever exits — planners refuse unless status is READY and ≤ 5.0 s fresh.',
-      'Certified-far AABB + swept-segment bisection (1 mm tool / 2 mm housing) cuts guard latency to 40.4 ms p50 with a mathematical completeness proof.'
+      'Active PoC: 3D Slicer 5.10 + slicer_ros2 passed a 75/75 live-guarded automated stress run (85 min, 0 restarts, flat 0.46 s median export).',
+      'Isolated Prototype: DentoStudio (4-zone Astra shell + Proof Drawer) stays in a separate evaluation branch until head-to-head comparison studies conclude.',
+      'C++ Collision Guard enforces the immutable 1.000 mm floor (~1e-14 mm FCL parity, 40.4 ms median latency) and 15–20 Hz async protection alongside realbus.'
     ],
     profNiravQA: {
-      q: 'What happens if the C++ collision guard crashes mid-planning or the relay drops a packet?',
-      a: 'Both paths fail closed: the relay drops all cached status after 2.0 s without synthesizing a hold command, and the native supervisor latches DEGRADED_GUARD_DOWN until a full clean restart.'
+      q: 'Is DentoStudio running the live PoC right now?',
+      a: 'No. The active PoC runs on 3D Slicer 5.10 + slicer_ros2. DentoStudio is an isolated post-PoC prototype branch that will only be considered after head-to-head evaluation.'
     }
   },
   {
     index: 4,
     id: 'act-5',
-    shortLabel: '05 · Proof Matrix',
-    title: '6-Tooth Parity & C0–C11 Commissioning',
-    subtitle: '0.000000 mm Native-to-Host Parity & Physical-vs-Sim Receipt Isolation',
+    shortLabel: '05 · Verification',
+    title: 'Scoped Verification Parity & C0–C11 Ladder',
+    subtitle: 'Scoped Numeric Parity Receipts & SimBus-Verified Commissioning Gates (Physical Bench Pending)',
     durationHint: '2.5 min',
     speakerHook:
-      'Toggle between 40.0 mm Locked Clinical and W7.44 45.0 mm Study on the 6-tooth matrix, then point to C2 (where read-only bus scan already caught the real ID 2 vs ID 4 EEPROM mismatch).',
+      'Cite exact scoped verification bounds rather than blanket claims: MoveIt2 FK <= 7.7e-8 mm, C++ FCL ~1e-14 mm, and 3-PID reload 1.4e-14 mm. C0–C11 is software-verified on SimBus with physical bench commissioning pending.',
     talkingPoints: [
-      'All 6 study teeth (FDI 11, 14, 31, 34, 42, 44) achieve 0.000000 mm native-to-host parity across receipts.',
-      'Read-only bus scan on /dev/ttyUSB0 (1 Mbps STS) already profiled all 5 physical STS3215 actuators (IDs 2–6) with torque OFF and caught a real EEPROM angle-limit discrepancy (D6).',
-      'C0–C11 commissioning enforces SHA-256 receipts (≤ 7 days), power-cycle homing expiry (C6/C9/C10/C11), and strict sim-vs-physical isolation.'
+      'Scoped numeric parity: MoveIt2 /compute_fk <= 7.7e-8 mm across 5/5 tool profiles, C++ FCL ~1e-14 mm, 3-PID save-close-reopen 1.4e-14 mm.',
+      'Read-only bus observer (OBSERVE / PING+READ) profiled all 5 STS3215 servos with torque OFF and caught a physical EEPROM angle-limit mismatch (ID 2 vs ID 4).',
+      'C0–C11 commissioning gates are software-verified on SimBus; physical bench commissioning remains explicitly pending with STEP10B=False locked in build.'
     ],
     profNiravQA: {
-      q: 'How close are you to energizing the physical bench?',
-      a: 'The read-only telemetry, SimBus EEPROM seeding, and C0–C11 stage gates are already built and tested. Physical execution stays locked behind allow_trajectory_execution: False until C2 EEPROM alignment, C9 graph-paper calibration, and bench sign-off receipts pass.'
+      q: 'Is the physical bench cleared for powered trajectory execution?',
+      a: 'No. C0–C11 is software-verified on SimBus and read-only telemetry/single-axis proof are implemented, while physical bench commissioning stays pending with powered arming locked False in build.'
     }
   },
   {
     index: 5,
     id: 'act-6',
-    shortLabel: '06 · Algorithm Lab',
-    title: 'Interactive Glass-Box Verification',
-    subtitle: 'Inspect the Live Math: Kinematics, Kabsch SVD, Certified-Far Guard & W8.6 Error Budget',
+    shortLabel: '06 · Labs',
+    title: 'Interactive Algorithm Verification Labs',
+    subtitle: 'Live Browser Verification: 5-DOF FK, Kabsch & Drift Gate, C-02a Bisection & Monte Carlo',
     durationHint: '1.5 min + Live Q&A',
     speakerHook:
-      'Deliver the closing thesis and invite Prof. Nirav & peers straight into the Explorable Algorithm Lab to drag sliders and verify every equation interactively.',
+      'Jump straight into the 4 core interactive labs to perturb joint angles, registration drift, swept segments, or flexural rigidity EI live.',
     talkingPoints: [
-      'Closing Thesis: A surgical robot is not motors with a GUI — it is verifiable software intelligence governing geometry down to 0.088 mm before a single actuator is energized.',
-      'Press "Enter Explorable Algorithm Lab" to inspect live URDF FK, Kabsch SVD + Fitzpatrick–West TRE, C++ Guard Swept Bisection, and W8.6 2,000-sample Monte Carlo error budgets.',
-      'Use arrow keys (←/→) or press P anytime to toggle these presenter notes.'
+      'Lab 01: 9-transform URDF v3.1 FK & Rodrigues TMJ coupling (40.0 mm hard clinical cap).',
+      'Lab 02: Dual-jaw Kabsch SVD, Fitzpatrick–West TRE, 10× molar root overlay & > 1.00 mm opening-drift auto-refusal gate.',
+      'Lab 03 & Lab 04: C-02a anti-tunneling bisection + deterministic 2,000-sample Monte Carlo & OAT Sensitivity Tornado.'
     ],
     profNiravQA: {
-      q: 'Can we perturb a fiducial or increase cutting load live right now?',
-      a: 'Yes! Click directly into the Explorable Algorithm Lab — every module runs real client-side math seeded directly from DentoBot’s coreMath.json.'
+      q: 'Can we perturb opening drift or cutting load live right now?',
+      a: 'Yes — open Lab Companion Mode to toggle > 1.00 mm opening-drift auto-refusal in Lab 02 or drag flexural rigidity EI and backlash sliders live in Lab 04.'
     }
   }
 ];

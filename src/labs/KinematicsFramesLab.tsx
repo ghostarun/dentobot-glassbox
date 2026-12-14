@@ -792,16 +792,16 @@ export function KinematicsFramesLab({
             />
             <div className="dlab-row-between" style={{ fontSize: 10, color: 'var(--text-muted)', marginTop: 4 }}>
               <span>0 closed</span>
-              <span style={{ color: 'var(--emerald)' }}>40.0 mm Frozen Cap</span>
-              <span style={{ color: 'var(--amber)' }}>45.0 mm W7.44 Unlock</span>
+              <span style={{ color: 'var(--emerald)' }}>40.0 mm Hard Cap</span>
+              <span style={{ color: 'var(--amber)' }}>&gt;40 Non-Clinical</span>
               <span>50 mm</span>
             </div>
             <p className="dlab-muted" style={{ fontSize: 11.5, marginTop: 8, lineHeight: 1.5 }}>
               {tmj.exceedsW744Unlock45
-                ? 'Exceeds even W7.44 study unlock (45.0 mm) — clinically unsafe hyper-extension.'
+                ? 'Exceeds 45.0 mm — strictly non-clinical hyper-extension sensitivity exploration.'
                 : tmj.exceedsFrozenCap40
-                  ? 'Between 40.0 mm frozen clinical cap and 45.0 mm W7.44 study unlock — expands posterior molar access by +5 mm.'
-                  : 'Within frozen 40.0 mm clinical interincisal opening cap (step6_barrier_model.py).'}
+                  ? 'Above 40.0 mm hard clinical opening cap — non-clinical sensitivity exploration only (Step 3 enforces 40.0 mm max).'
+                  : 'Within 40.0 mm hard clinical interincisal opening cap (Step 3 sole opening authority).'}
             </p>
           </div>
 

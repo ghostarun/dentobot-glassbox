@@ -106,6 +106,8 @@ export function KabschRegistrationLab({
   const [wrongJawFault, setWrongJawFault] = useState<boolean>(false);
   const [tmjShiftDeg, setTmjShiftDeg] = useState<number>(1.5);
   const [contactBiasEnabled, setContactBiasEnabled] = useState<boolean>(true);
+  const [openingDriftGateEnabled, setOpeningDriftGateEnabled] = useState<boolean>(true);
+  const [impliedOpeningDriftMm, setImpliedOpeningDriftMm] = useState<number>(0.35);
   const [activePreset, setActivePreset] = useState<ClinicalPresetId>('optimal');
 
   const [fiducials, setFiducials] = useState<FiducialItem[]>(() => makeOptimalFiducials('upper'));
@@ -222,7 +224,7 @@ export function KabschRegistrationLab({
     [targetPt, cloud, targetTre.fwTreMm, remountMm, activeContactBiasMm, kabschErrorMm, tmjDrift],
   );
 
-  // Acceptance gates (including OwningJawRASmm per-jaw frame lock)
+  // Acceptance gates (including OwningJawRASmm per-jaw frame lock & post-reg > 1.00 mm opening-drift refusal)
   const gates = useMemo(() => {
     const frePass = kabsch.freMm <= STEP8_THRESHOLDS.maxFreMm;
     const maxResPass = kabsch.maxResidualMm <= STEP8_THRESHOLDS.maxSingleResidualMm;
@@ -232,10 +234,37 @@ export function KabschRegistrationLab({
     const condPass = cloud.conditionRatio >= STEP8_THRESHOLDS.minConditionRatio;
     const sepPass = cloud.minPairSepMm >= STEP8_THRESHOLDS.minPairSepMm;
     const jawPass = !wrongJawFault;
+    const openingDriftPass = !openingDriftGateEnabled || impliedOpeningDriftMm <= 1.0;
     const allPass =
-      frePass && maxResPass && trePass && colPass && planPass && condPass && sepPass && jawPass;
-    return { frePass, maxResPass, trePass, colPass, planPass, condPass, sepPass, jawPass, allPass };
-  }, [kabsch, molarMetrics.effectiveTreMm, cloud, wrongJawFault]);
+      frePass &&
+      maxResPass &&
+      trePass &&
+      colPass &&
+      planPass &&
+      condPass &&
+      sepPass &&
+      jawPass &&
+      openingDriftPass;
+    return {
+      frePass,
+      maxResPass,
+      trePass,
+      colPass,
+      planPass,
+      condPass,
+      sepPass,
+      jawPass,
+      openingDriftPass,
+      allPass,
+    };
+  }, [
+    kabsch,
+    molarMetrics.effectiveTreMm,
+    cloud,
+    wrongJawFault,
+    openingDriftGateEnabled,
+    impliedOpeningDriftMm,
+  ]);
 
   // Helper coordinate transforms for arch canvas
   const getCanvasMetrics = () => {
@@ -920,6 +949,12 @@ export function KabschRegistrationLab({
           tmjDrift={tmjDrift}
           metrics={molarMetrics}
           targetLabel={targetToothLabel}
+          openingDriftGateEnabled={openingDriftGateEnabled}
+          impliedOpeningDriftMm={impliedOpeningDriftMm}
+          onToggleOpeningDriftGate={() => setOpeningDriftGateEnabled((v) => !v)}
+          onToggleOpeningDriftFault={() =>
+            setImpliedOpeningDriftMm((prev) => (prev > 1.0 ? 0.35 : 1.35))
+          }
         />
       </div>
 
@@ -1075,6 +1110,36 @@ export function KabschRegistrationLab({
                 />
               </div>
 
+              <div className="dlab-slider-block">
+                <div className="dlab-row-between">
+                  <span style={{ fontSize: 12 }}>
+                    Implied Opening Drift (Auto-Refuse &gt; 1.00 mm)
+                  </span>
+                  <span
+                    className="dlab-mono"
+                    style={{
+                      fontSize: 12,
+                      color:
+                        openingDriftGateEnabled && impliedOpeningDriftMm > 1.0
+                          ? 'var(--crimson)'
+                          : '#34D399',
+                      fontWeight: 700,
+                    }}
+                  >
+                    {impliedOpeningDriftMm.toFixed(2)} mm
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  className="dlab-slider"
+                  min={0.0}
+                  max={2.5}
+                  step={0.05}
+                  value={impliedOpeningDriftMm}
+                  onChange={(e) => setImpliedOpeningDriftMm(parseFloat(e.target.value))}
+                />
+              </div>
+
               {wrongJawFault && (
                 <div
                   className="dlab-slider-block"
@@ -1111,7 +1176,7 @@ export function KabschRegistrationLab({
           {/* Live Step 8A Gate Matrix */}
           <div className="dlab-card">
             <h3 className="dlab-h3" style={{ marginBottom: 10 }}>
-              Fail-Closed Acceptance Gates (DC-2=A)
+              Fail-Closed Registration &amp; Drift Gates
             </h3>
             <div className="dlab-gate-grid">
               {[
@@ -1132,6 +1197,12 @@ export function KabschRegistrationLab({
                   val: `${molarMetrics.effectiveTreMm.toFixed(3)} mm`,
                   rule: '≤ 1.00 mm',
                   pass: gates.trePass,
+                },
+                {
+                  name: 'Opening Drift',
+                  val: `${impliedOpeningDriftMm.toFixed(2)} mm`,
+                  rule: openingDriftGateEnabled ? '≤ 1.00 mm' : 'Gate OFF',
+                  pass: gates.openingDriftPass,
                 },
                 {
                   name: 'OwningJaw Lock',

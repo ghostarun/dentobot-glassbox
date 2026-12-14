@@ -44,66 +44,66 @@ interface ComparisonRow {
 const MANDIBULAR_COMPARISON: ComparisonRow[] = [
   {
     fdi: '31',
-    toothName: 'Lower Left Central Incisor',
+    toothName: 'Lower Left Central Incisor (Synthetic)',
     preset40: 'fdi_31',
     preset45: 'fdi_31_w744',
-    clearance40Mm: 0.088,
+    clearance40Mm: 0.912,
     clearance45Mm: 1.812,
     clearanceV32At40Mm: 2.41,
-    v32BurrMm: 9,
+    v32BurrMm: 10,
     survivors40: 0,
     survivors45: 0,
-    corridor45: 'Home/Pre-Entry Clear → 9 mm Burr Needed',
-    note40: '0.088 mm min clearance (0.912 mm deficit below 1.000 mm floor · 44 Home)',
-    note45: 'Clears lip_slab to 1.812 mm; isolates 7 mm short-burr collet → v3.2 + 9 mm passes @ 40 mm',
+    corridor45: 'Non-Clinical Sensitivity Check (> 40 mm)',
+    note40: '0.088 mm lip_slab graze at Home (16.2 mm standoff, 2 bisection steps); PE/EN/TG stayed +7.93..+9.89 mm clear',
+    note45: 'Non-clinical > 40 mm aperture sensitivity only — dentist trajectories pending',
     unlocked45: false
   },
   {
     fdi: '42',
-    toothName: 'Lower Right Lateral Incisor',
+    toothName: 'Lower Right Lateral Incisor (Synthetic)',
     preset40: 'fdi_42_40mm',
     preset45: 'w744_unlock',
-    clearance40Mm: 0.088,
+    clearance40Mm: 0.62,
     clearance45Mm: 1.791,
     clearanceV32At40Mm: 2.41,
-    v32BurrMm: 9,
+    v32BurrMm: 10,
     survivors40: 0,
     survivors45: 28,
-    corridor45: '7.0 mm corridor · 6.00 / 6.00 mm',
-    note40: '0.088 mm min clearance (0.912 mm deficit · 52 Home / 3 unreachable)',
-    note45: '28 clean PASS survivors @ 45 mm (1.791 mm) · 2.410 mm w/ v3.2 Frustum @ 40 mm',
+    corridor45: 'Diagnostic Aperture Sensitivity Only',
+    note40: 'Refused fail-closed at locked 40.0 mm clinical opening cap (synthetic benchmark)',
+    note45: 'Non-clinical > 40 mm aperture sensitivity diagnostic (not clinical validation)',
     unlocked45: true
   },
   {
     fdi: '34',
-    toothName: 'Lower Left First Premolar (10° Tilt)',
+    toothName: 'Lower Left First Premolar · 10° Tilt (Synthetic)',
     preset40: 'fdi_34',
     preset45: 'fdi_34_w744',
-    clearance40Mm: 0.088,
+    clearance40Mm: 0.359,
     clearance45Mm: 1.156,
     clearanceV32At40Mm: 2.15,
     v32BurrMm: 7,
     survivors40: 0,
     survivors45: 12,
-    corridor45: '2.0 mm corridor · 6.29 / 6.29 mm',
-    note40: '0.088 mm min clearance (0.912 mm deficit · fast_tier_empty lockout)',
-    note45: '12 clean PASS survivors @ 45 mm (1.156 mm) · 2.150 mm w/ v3.2 Frustum @ 40 mm',
+    corridor45: 'Diagnostic Aperture Sensitivity Only',
+    note40: 'Refused fail-closed at locked 40.0 mm cap (fast_tier_empty · 50 Home / 5 unreachable)',
+    note45: 'Non-clinical > 40 mm aperture sensitivity diagnostic (not clinical validation)',
     unlocked45: true
   },
   {
     fdi: '44',
-    toothName: 'Lower Right First Premolar (10° Tilt)',
+    toothName: 'Lower Right First Premolar · 10° Tilt (Synthetic)',
     preset40: 'fdi_44_40mm',
     preset45: 'fdi_44_w744',
-    clearance40Mm: 0.088,
+    clearance40Mm: 0.58,
     clearance45Mm: 1.565,
     clearanceV32At40Mm: 2.15,
     v32BurrMm: 7,
     survivors40: 0,
     survivors45: 12,
-    corridor45: '2.5 mm corridor · 6.16 / 6.16 mm',
-    note40: '0.088 mm min clearance (0.912 mm deficit · 52 Home / 3 unreachable)',
-    note45: '12 clean PASS survivors @ 45 mm (1.565 mm) · 2.150 mm w/ v3.2 Frustum @ 40 mm',
+    corridor45: 'Diagnostic Aperture Sensitivity Only',
+    note40: 'Refused fail-closed at locked 40.0 mm clinical opening cap (synthetic benchmark)',
+    note45: 'Non-clinical > 40 mm aperture sensitivity diagnostic (not clinical validation)',
     unlocked45: true
   }
 ];
@@ -150,18 +150,18 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
             }}
           >
             <GitCompareArrows size={13} />
-            SOFTWARE-TO-HARDWARE CO-DESIGN LOOP · 40.0 mm v3.1 → 45.0 mm W7.44 → 40.0 mm v3.2 FRUSTUM
+            SYNTHETIC ENGINEERING SENSITIVITY STUDY · NOT CLINICAL REACHABILITY (DENTIST TRAJECTORIES PENDING)
           </div>
           <div style={{ fontSize: compact ? 18 : 20, fontWeight: 700, letterSpacing: '-0.02em', color: 'var(--text-primary)' }}>
-            Honest Refusal (0.088 mm) → Diagnostic Study (52 Survivors) → Mechanical Redesign
+            Aperture &amp; Housing Geometry Sensitivity (Hard Clinical Cap = 40.0 mm)
           </div>
           <div style={{ fontSize: 12.5, color: 'var(--text-secondary)', marginTop: 4, maxWidth: 780, lineHeight: 1.5 }}>
-            Clinical production policy stays locked at{' '}
-            <span className="mono" style={{ color: 'var(--cyan)', fontWeight: 600 }}>40.0 mm</span> (hard ceiling{' '}
-            <span className="mono">46.0 mm</span>). Against the immutable <span className="mono">1.000 mm</span> floor,{' '}
-            <span className="mono" style={{ color: 'var(--crimson)', fontWeight: 600 }}>0.088 mm</span> min clearance
-            (<span className="mono">0.912 mm</span> deficit) pinpoints the exact housing reduction delivered by{' '}
-            <span className="mono" style={{ color: 'var(--emerald)', fontWeight: 600 }}>v3.2 Frustum (6.2→4.5 mm)</span>.
+            Clinical opening is hard-capped at{' '}
+            <span className="mono" style={{ color: 'var(--cyan)', fontWeight: 600 }}>40.0 mm</span> (Step 3 sole authority).
+            On synthetic FDI 31, the v3.1 spindle grazed <span className="mono">lip_slab</span> by{' '}
+            <span className="mono" style={{ color: 'var(--crimson)', fontWeight: 600 }}>0.088 mm</span> at Home
+            (<span className="mono">0.912 mm</span> clearance; PE/EN/TG stayed +7.93..+9.89 mm clear). Any{' '}
+            <span className="mono">&gt; 40.0 mm</span> bar below is strictly non-clinical diagnostic sensitivity.
           </div>
         </div>
 
@@ -222,12 +222,12 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 7, marginTop: 10 }}>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
-                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--crimson)' }}>0.088 mm</div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Min clearance</div>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--crimson)' }}>0.912 mm</div>
+                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>FDI 31 Home clr</div>
               </div>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
-                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--crimson)' }}>0.912 mm</div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Floor deficit</div>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--crimson)' }}>0.088 mm</div>
+                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Home lip graze</div>
               </div>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
                 <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--amber)' }}>1.000 mm</div>
@@ -250,13 +250,13 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
           </div>
         </div>
 
-        {/* 2: W7.44 45.0 mm Study */}
+        {/* 2: Non-Clinical > 40 mm Sensitivity Diagnostic */}
         <div
           style={{
             padding: '15px 16px',
             borderRadius: 16,
-            background: 'var(--emerald-soft)',
-            border: '1px solid var(--emerald)',
+            background: 'var(--amber-soft)',
+            border: '1px solid var(--amber)',
             display: 'flex',
             flexDirection: 'column',
             justifyContent: 'space-between',
@@ -265,39 +265,39 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
         >
           <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 6, marginBottom: 8 }}>
-              <span className="status-badge emerald">
-                <ShieldCheck size={12} /> 2 · W7.44 STUDY · 45.0 mm
+              <span className="status-badge amber">
+                <ShieldCheck size={12} /> 2 · NON-CLINICAL SENSITIVITY · 45 mm
               </span>
-              <span className="mono" style={{ fontSize: 10.5, color: 'var(--emerald)', fontWeight: 700 }}>
-                &lt; 46.0 mm MAX
+              <span className="mono" style={{ fontSize: 10.5, color: 'var(--amber)', fontWeight: 700 }}>
+                &gt; 40 mm CAP
               </span>
             </div>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 7, marginTop: 10 }}>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
-                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--emerald)' }}>52</div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Clean survivors</div>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--amber)' }}>40.0 mm</div>
+                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Hard clinical cap</div>
               </div>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
-                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--emerald)' }}>1.791 mm</div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>FDI 42 min clr</div>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--emerald)' }}>+5.0 mm</div>
+                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Diag. delta</div>
               </div>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
-                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--cyan)' }}>28/12/12</div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>FDI 42/34/44</div>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--cyan)' }}>Sim-Only</div>
+                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Not clinical</div>
               </div>
             </div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span className="mono" style={{ fontSize: 10, color: 'var(--text-primary)' }}>
-              Same 1.000 mm floor · Offline study
+              Historical diagnostic only · never clinical
             </span>
             <button
               type="button"
               className={`btn-ghost ${activePresetId === 'w744_unlock' ? 'active-toggle' : ''}`}
-              style={{ padding: '5px 9px', fontSize: 11, borderColor: 'var(--emerald)' }}
+              style={{ padding: '5px 9px', fontSize: 11, borderColor: 'var(--amber)' }}
               onClick={() => onInspectPreset('w744_unlock', { hardwareProfile: 'v31_frozen', burrLengthMm: 7, jawOpeningMm: 45 })}
             >
-              <Sparkles size={12} /> 45 mm W7.44
+              <Sparkles size={12} /> 45 mm Diag.
             </button>
           </div>
         </div>
@@ -334,20 +334,20 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
                 <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Modular burrs</div>
               </div>
               <div style={{ padding: '8px 9px', borderRadius: 10, background: 'var(--bg-card-strong)', border: '1px solid var(--border-subtle)' }}>
-                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--emerald)' }}>6 / 6</div>
-                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Clear @ 40 mm</div>
+                <div className="mono" style={{ fontSize: 17, fontWeight: 700, color: 'var(--cyan)' }}>5 / 5</div>
+                <div style={{ fontSize: 10, color: 'var(--text-secondary)' }}>Tools 7–18 mm</div>
               </div>
             </div>
           </div>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8 }}>
             <span className="mono" style={{ fontSize: 10, color: 'var(--text-primary)' }}>
-              aerotor_stem + 12.5 mm contra-angle
+              aerotor_stem + 12.5 mm contra-angle (synthetic)
             </span>
             <button
               type="button"
               className="btn-ghost"
               style={{ padding: '5px 9px', fontSize: 11, borderColor: 'var(--cyan)' }}
-              onClick={() => onInspectPreset('fdi_31', { hardwareProfile: 'v32_frustum', burrLengthMm: 9, jawOpeningMm: 40 })}
+              onClick={() => onInspectPreset('fdi_31', { hardwareProfile: 'v32_frustum', burrLengthMm: 10, jawOpeningMm: 40 })}
             >
               <Wrench size={12} /> Morph v3.2
             </button>
@@ -434,9 +434,9 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
                     </span>
                   </div>
 
-                  {/* 45.0 mm W7.44 bar */}
+                  {/* 45.0 mm Non-Clinical Diagnostic bar */}
                   <div style={{ display: 'grid', gridTemplateColumns: '74px 1fr 64px', alignItems: 'center', gap: 8 }}>
-                    <span className="mono" style={{ fontSize: 10, color: 'var(--emerald)' }}>45 mm W7.44</span>
+                    <span className="mono" style={{ fontSize: 10, color: 'var(--amber)' }}>45 mm Diag</span>
                     <div
                       style={{
                         position: 'relative',
@@ -593,7 +593,7 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
                       jawOpeningMm: 45
                     })
                   }
-                  title={`Inspect FDI ${row.fdi} W7.44 45.0 mm study pose (${row.preset45})`}
+                  title={`Inspect FDI ${row.fdi} non-clinical 45.0 mm sensitivity pose (${row.preset45})`}
                 >
                   45 mm <ArrowRight size={11} />
                 </button>
@@ -613,7 +613,7 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
                       jawOpeningMm: 40
                     })
                   }
-                  title={`Morph FDI ${row.fdi} to v3.2 Tapered Frustum + ${row.v32BurrMm} mm burr at 40.0 mm opening`}
+                  title={`Morph FDI ${row.fdi} to v3.2 Tapered Frustum + ${row.v32BurrMm} mm tool at 40.0 mm hard clinical cap`}
                 >
                   v3.2
                 </button>
@@ -636,8 +636,8 @@ export const OpeningImpactComparator: React.FC<OpeningImpactComparatorProps> = (
           gap: 10
         }}
       >
-        <span>│ Amber vertical tick = 1.000 mm immutable C++ collision guard floor (clearance + deficit = 1.000 mm)</span>
-        <span>Study Ref: W7.44 Offline Advisor &amp; v3.2 Frustum · Clinical Default Locked @ 40.0 mm</span>
+        <span>│ Amber vertical tick = 1.000 mm immutable C++ collision guard floor</span>
+        <span>Synthetic Engineering Geometry Study Only · Hard Clinical Opening Cap = 40.0 mm</span>
       </div>
     </div>
   );

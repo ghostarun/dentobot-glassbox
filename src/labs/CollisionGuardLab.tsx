@@ -32,9 +32,9 @@ interface GuardPreset {
 const GUARD_PRESETS: GuardPreset[] = [
   {
     id: 'fdi31_refusal',
-    label: 'Replay Real FDI 31 0.088 mm Refusal',
+    label: 'Replay FDI 31 Home-Pose 0.088 mm Graze',
     description:
-      'pneumatic_spindle-Copy ↔ lip_slab: both endpoints look safe, but C-02a bisects into the exact 0.088 mm min clearance refusal (0.912 mm below 1.000 mm floor).',
+      'Synthetic geometry study (pneumatic_spindle-Copy ↔ lip_slab at Home, 16.2 mm standoff): endpoints look safe, but C-02a bisects 2 levels into the 0.088 mm lip-slab graze (PE/EN/TG stayed +7.93..+9.89 mm clear).',
     bodyMode: 'housing_2mm',
     start: [-15.0, 9.5],
     end: [15.0, 9.5],

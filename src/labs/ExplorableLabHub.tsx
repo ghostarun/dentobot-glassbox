@@ -1,14 +1,15 @@
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import {
   Activity,
   Award,
   CheckCircle2,
+  ChevronDown,
   Circle,
   Compass,
   Crosshair,
+  Cuboid,
   GitBranch,
   ShieldAlert,
-  Sparkles,
   type LucideIcon,
 } from 'lucide-react';
 import { KinematicsFramesLab } from './KinematicsFramesLab';
@@ -16,8 +17,11 @@ import { KabschRegistrationLab } from './KabschRegistrationLab';
 import { CollisionGuardLab } from './CollisionGuardLab';
 import { TrajectoryErrorLab } from './TrajectoryErrorLab';
 import { SafetyInterlockLab } from './SafetyInterlockLab';
+import type { SceneExternalOverride } from '../components/RobotScene3D';
 
-export type LabId = 'kinematics' | 'kabsch' | 'collision' | 'trajectory' | 'safety';
+const RobotScene3D = lazy(() => import('../components/RobotScene3D'));
+
+export type LabId = 'stage3d' | 'kinematics' | 'kabsch' | 'collision' | 'trajectory' | 'safety';
 
 interface LabMeta {
   id: LabId;
@@ -31,21 +35,30 @@ interface LabMeta {
 
 const LABS: readonly LabMeta[] = [
   {
+    id: 'stage3d',
+    num: '3D',
+    shortTitle: 'URDF & 5 Tools',
+    fullTitle: 'Interactive 5-DOF URDF v3.1 Kinematics & 5 Commercial Tool Profiles',
+    subtitle: '7 / 10 / 12 / 15 / 18 mm tools (< 0.001 mm MoveIt2 FK parity) · Hard 40.0 mm clinical opening cap · Synthetic geometry study only',
+    masteryPrompt: 'Explored 5-DOF URDF v3.1 kinematics & 7–18 mm commercial tool profiles',
+    icon: Cuboid,
+  },
+  {
     id: 'kinematics',
     num: '01',
     shortTitle: 'Frames & 5-DOF FK',
     fullTitle: 'Coordinate Spaces & 5-DOF R-P-P-R-R Forward Kinematics',
-    subtitle: '9-transform URDF v3.1 chain · Rodrigues TMJ jaw opening · SE(3) & Audit H-04 gates',
-    masteryPrompt: 'Mastered CBCT RAS → base_link → TCP chain, TMJ 40/45mm caps & Audit H-04',
+    subtitle: '9-transform URDF v3.1 chain · Rodrigues TMJ jaw opening (40.0 mm hard cap) · SE(3) rigidity gates',
+    masteryPrompt: 'Verified CBCT RAS → base_link → TCP chain & 40.0 mm hard TMJ cap',
     icon: Compass,
   },
   {
     id: 'kabsch',
     num: '02',
-    shortTitle: 'Kabsch & 10× Molar',
-    fullTitle: 'Step 8A Dual-Jaw (U#/L#) Kabsch SVD & 10× Molar-Root Misalignment',
-    subtitle: 'Jacobi 3×3 SVD · Audit H-05 +0.50 mm contact bias · Wrong-Jaw TMJ drift · 95% TRE ellipsoid',
-    masteryPrompt: 'Mastered Dual-Jaw Kabsch SVD, 95% TRE molar root overlay & +0.50mm H-05 bias',
+    shortTitle: 'Kabsch & Drift Gate',
+    fullTitle: 'Dual-Jaw Kabsch SVD, 10× Molar Overlay & > 1.00 mm Opening-Drift Auto-Refusal',
+    subtitle: 'Jacobi 3×3 SVD · +0.50 mm contact bias · Wrong-jaw TMJ drift · Post-registration > 1.00 mm drift refusal',
+    masteryPrompt: 'Verified Dual-Jaw Kabsch SVD, LOO outlier detection & > 1.00 mm drift refusal',
     icon: Crosshair,
   },
   {
@@ -53,17 +66,17 @@ const LABS: readonly LabMeta[] = [
     num: '03',
     shortTitle: 'C-02a Swept Guard',
     fullTitle: 'C-02a Swept-Segment Bisection & Continuous Clearance Certificate',
-    subtitle: 'd(a) + d(b) − T > 2·1.000 mm · Recursive bisection tree · Real FDI 31 0.088 mm refusal',
-    masteryPrompt: 'Mastered triangle-inequality certificate & recursive anti-tunneling bisection',
+    subtitle: 'd(a) + d(b) − T > 2·1.000 mm · Recursive anti-tunneling bisection · FDI 31 Home-pose 0.088 mm graze replay',
+    masteryPrompt: 'Verified triangle-inequality certificate & recursive anti-tunneling bisection',
     icon: GitBranch,
   },
   {
     id: 'trajectory',
     num: '04',
-    shortTitle: 'W8.6 Tornado & MC',
-    fullTitle: 'Fritsch–Carlson 50 Hz Spline, W8.6 OAT Tornado & 2,000-Sample Monte Carlo',
-    subtitle: 'Zero-overshoot Hermite · Euler–Bernoulli EI flexion · 32-corner backlash · Seed 20261203 MC & IEEE SVG export',
-    masteryPrompt: 'Mastered Fritsch–Carlson monotonicity, W8.6 Tornado & 2,000-sample Monte Carlo',
+    shortTitle: 'Spline & Monte Carlo',
+    fullTitle: 'Fritsch–Carlson 50 Hz Spline, Sensitivity Tornado & 2,000-Sample Monte Carlo',
+    subtitle: 'Zero-overshoot Hermite · Euler–Bernoulli EI flexion · 32-corner backlash · Deterministic MC & IEEE SVG export',
+    masteryPrompt: 'Verified Fritsch–Carlson monotonicity, OAT Tornado & 2,000-sample Monte Carlo',
     icon: Activity,
   },
   {
@@ -71,8 +84,8 @@ const LABS: readonly LabMeta[] = [
     num: '05',
     shortTitle: 'Safety Interlocks',
     fullTitle: 'Fail-Closed Diagnostics, 5-Gate Spindle Interlock & Guard Latch',
-    subtitle: '50 Hz RuntimeMonitor · 0.25 s Watchdog · :47811 Relay · DEGRADED_GUARD_DOWN',
-    masteryPrompt: 'Mastered 5-gate spindle interlock, deadman pedal & permanent guard latch',
+    subtitle: '50 Hz RuntimeMonitor · 0.25 s Watchdog · 15–20 Hz Async FCL · Permanent Guard-Down Latch',
+    masteryPrompt: 'Verified 5-gate spindle interlock, deadman pedal & permanent guard latch',
     icon: ShieldAlert,
   },
 ] as const;
@@ -116,11 +129,16 @@ const LAB_STYLES = `
 }
 .dlab-tabs {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 10px;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 8px;
   margin-bottom: 16px;
 }
-@media (max-width: 1040px) {
+@media (max-width: 1120px) {
+  .dlab-tabs {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@media (max-width: 680px) {
   .dlab-tabs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -532,26 +550,36 @@ export function ExplorableLabHub({
   onActiveLabChange,
   labScenario,
   labScenarioSignal,
+  scenePresetId = 'fdi_31',
+  onScenePresetChange,
+  externalJumpSignal = 0,
+  externalSceneOverride = null,
 }: {
   onJumpTo3D?: (presetId: string) => void;
   activeLab?: LabId;
   onActiveLabChange?: (labId: LabId) => void;
   labScenario?: string | null;
   labScenarioSignal?: number;
+  scenePresetId?: string;
+  onScenePresetChange?: (presetId: string) => void;
+  externalJumpSignal?: number;
+  externalSceneOverride?: SceneExternalOverride | null;
 }): JSX.Element {
-  const [internalActiveLab, setInternalActiveLab] = useState<LabId>('kinematics');
+  const [internalActiveLab, setInternalActiveLab] = useState<LabId>('stage3d');
   const activeLab = controlledActiveLab ?? internalActiveLab;
   const setActiveLab = (next: LabId) => {
     setInternalActiveLab(next);
     onActiveLabChange?.(next);
   };
   const [showChecklist, setShowChecklist] = useState<boolean>(false);
+  const [showProvenance, setShowProvenance] = useState<boolean>(false);
   const [mastered, setMastered] = useState<Record<LabId, boolean>>(() => {
     try {
       const raw = window.localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<Record<LabId, boolean>>;
         return {
+          stage3d: Boolean(parsed.stage3d),
           kinematics: Boolean(parsed.kinematics),
           kabsch: Boolean(parsed.kabsch),
           collision: Boolean(parsed.collision),
@@ -563,6 +591,7 @@ export function ExplorableLabHub({
       // Ignore storage unavailable errors
     }
     return {
+      stage3d: false,
       kinematics: false,
       kabsch: false,
       collision: false,
@@ -590,25 +619,25 @@ export function ExplorableLabHub({
     <div className="dlab-root">
       <style>{LAB_STYLES}</style>
 
-      {/* Obsidian Glass Header Banner with Subtle Math Backdrop */}
+      {/* Obsidian Glass Header Banner — Clean Weekly Lab Companion */}
       <div className="dlab-header">
         <div className="dlab-header-bg" aria-hidden="true" />
         <div className="dlab-header-scrim" aria-hidden="true" />
         <div className="dlab-header-inner">
           <div className="dlab-row-between" style={{ gap: 16, flexWrap: 'wrap' }}>
             <div>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6, flexWrap: 'wrap' }}>
                 <span className="dlab-badge dlab-badge-info">
-                  <Sparkles size={11} /> 3BLUE1BROWN EXPLORABLE PLAYGROUND
+                  WEEKLY LAB COMPANION · 3D SLICER 5.10 + ROS 2 POC
                 </span>
-                <span className="dlab-badge dlab-badge-pass">
-                  100% AUTHENTIC DENTOBOT CORE MATH
+                <span className="dlab-badge dlab-badge-warn">
+                  SYNTHETIC STUDY · SIMBUS VERIFIED (ARMING LOCKED)
                 </span>
               </div>
               <h1
                 style={{
                   margin: 0,
-                  fontSize: 24,
+                  fontSize: 22,
                   fontWeight: 800,
                   letterSpacing: '-0.025em',
                   color: '#F8FAFC',
@@ -616,35 +645,96 @@ export function ExplorableLabHub({
               >
                 {activeMeta.num} · {activeMeta.fullTitle}
               </h1>
-              <p style={{ margin: '5px 0 0', fontSize: 13, color: '#94A3B8' }}>
+              <p style={{ margin: '5px 0 0', fontSize: 12.5, color: '#94A3B8' }}>
                 {activeMeta.subtitle}
               </p>
             </div>
 
-            {/* Intuition Mastery Progress Widget */}
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap' }}>
+            {/* Compact Weekly Slide Sync (11-Slide WEEKLY-DECK-2026-12-15.html) + Provenance Drawer Controls */}
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
               <button
                 type="button"
-                className={`dlab-btn ${mastered[activeLab] ? 'dlab-btn-primary' : 'dlab-btn-ghost'}`}
-                onClick={() => toggleMastery(activeLab)}
+                className={`dlab-btn ${activeLab === 'kabsch' ? 'dlab-btn-primary' : 'dlab-btn-ghost'}`}
+                onClick={() => setActiveLab('kabsch')}
+                title="Jump to Lab 02 for Weekly Deck Slides 3–4 (2D/3D Picking, Dual-Jaw Fit & > 1.00 mm Opening-Drift Refusal)"
               >
-                {mastered[activeLab] ? <CheckCircle2 size={14} /> : <Circle size={14} />}
-                {mastered[activeLab] ? 'Lab Mastered' : 'Mark Lab Mastered'}
+                Slide 3–4 · Reg &amp; Drift
+              </button>
+              <button
+                type="button"
+                className={`dlab-btn ${activeLab === 'trajectory' ? 'dlab-btn-primary' : 'dlab-btn-ghost'}`}
+                onClick={() => setActiveLab('trajectory')}
+                title="Jump to Lab 04 for Weekly Deck Slide 5 (Pure Kinematics Sim & Monte Carlo Error Model)"
+              >
+                Slide 5 · Monte Carlo
+              </button>
+              <button
+                type="button"
+                className={`dlab-btn ${activeLab === 'stage3d' || activeLab === 'collision' ? 'dlab-btn-primary' : 'dlab-btn-ghost'}`}
+                onClick={() => setActiveLab(activeLab === 'stage3d' ? 'collision' : 'stage3d')}
+                title="Toggle 3D 5-Tool Stage / Lab 03 C-02a Guard for Weekly Deck Slide 7 (Single C++ Guard & 5 Verified Tool Profiles)"
+              >
+                Slide 7 · Guard &amp; 5 Tools
+              </button>
+              <button
+                type="button"
+                className="dlab-btn dlab-btn-ghost"
+                onClick={() => setShowProvenance((v) => !v)}
+              >
+                <ChevronDown
+                  size={13}
+                  style={{
+                    transform: showProvenance ? 'rotate(180deg)' : 'rotate(0deg)',
+                    transition: 'transform 160ms ease',
+                  }}
+                />
+                Provenance
               </button>
               <button
                 type="button"
                 className="dlab-btn dlab-btn-ghost"
                 onClick={() => setShowChecklist((v) => !v)}
+                title="Toggle verification checklist"
               >
-                <Award size={14} color="#34D399" />
-                <span>
-                  Mastery: <strong className="dlab-mono">{masteredCount}/5</strong>
-                </span>
+                <Award size={13} color="#34D399" />
+                <span className="dlab-mono">{masteredCount}/{LABS.length}</span>
               </button>
             </div>
           </div>
 
-          {/* Slim Mastery Progress Bar */}
+          {/* Collapsed Provenance & Scoped Receipts Drawer (keeps internal IDs out of main headers) */}
+          {showProvenance && (
+            <div
+              className="dlab-mono"
+              style={{
+                marginTop: 12,
+                padding: '10px 12px',
+                borderRadius: 10,
+                background: 'rgba(6, 11, 22, 0.84)',
+                border: '1px solid rgba(56, 189, 248, 0.25)',
+                fontSize: 11,
+                color: '#CBD5E1',
+                display: 'grid',
+                gridTemplateColumns: 'repeat(auto-fit, minmax(260px, 1fr))',
+                gap: 8,
+              }}
+            >
+              <div>
+                <strong style={{ color: '#38BDF8' }}>Active PoC Release:</strong> lab-v0.3.3-testing6 (e60d54d19 · base 9d9f430c) · 3D Slicer 5.10 + slicer_ros2
+              </div>
+              <div>
+                <strong style={{ color: '#34D399' }}>C++ Guard &amp; FK Parity:</strong> 1.000064 mm PASS / 0.999039 mm REFUSED (8/8 ctest) · MoveIt2 /compute_fk &lt;= 7.7e-8 mm (7–18 mm)
+              </div>
+              <div>
+                <strong style={{ color: '#F59E0B' }}>Clinical Boundary:</strong> Hard 40.0 mm opening cap · Template DEFAULT OFF (4A→5C→6) · Dentist trajectories pending
+              </div>
+              <div>
+                <strong style={{ color: '#FB7185' }}>Hardware &amp; Prototype Isolation:</strong> SimBus verified · STEP10B=False build lock · DentoStudio (B3.1–B3.5, 9/9 vs 4/9) isolated post-PoC branch
+              </div>
+            </div>
+          )}
+
+          {/* Slim Verification Progress Bar */}
           <div
             style={{
               marginTop: 12,
@@ -656,7 +746,7 @@ export function ExplorableLabHub({
           >
             <div
               style={{
-                width: `${(masteredCount / 5) * 100}%`,
+                width: `${(masteredCount / LABS.length) * 100}%`,
                 height: '100%',
                 background: 'linear-gradient(90deg, #38BDF8, #34D399)',
                 transition: 'width 240ms ease',
@@ -732,6 +822,25 @@ export function ExplorableLabHub({
 
       {/* Active Interactive Lab */}
       <div>
+        {activeLab === 'stage3d' && (
+          <Suspense
+            fallback={
+              <div className="dlab-card" style={{ padding: 36, textAlign: 'center' }}>
+                <div className="dlab-mono" style={{ fontSize: 12, color: 'var(--cyan)' }}>
+                  LOADING 3D URDF v3.1 &amp; 5 COMMERCIAL TOOL PROFILES…
+                </div>
+              </div>
+            }
+          >
+            <RobotScene3D
+              activePresetId={scenePresetId}
+              onPresetChange={onScenePresetChange}
+              manualSelectSignal={externalJumpSignal}
+              externalOverride={externalSceneOverride}
+              height={600}
+            />
+          </Suspense>
+        )}
         {activeLab === 'kinematics' && <KinematicsFramesLab onJumpTo3D={onJumpTo3D} />}
         {activeLab === 'kabsch' && (
           <KabschRegistrationLab seedScenario={labScenario} seedSignal={labScenarioSignal} />

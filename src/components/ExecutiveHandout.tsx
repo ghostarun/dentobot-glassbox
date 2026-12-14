@@ -135,9 +135,11 @@ export const ExecutiveHandout: React.FC<ExecutiveHandoutProps> = ({
     const payloadCore = {
       schema: 'dentobot.glassbox.reproducible_session_proof.v4',
       version: 'DentoBot Glass-Box v4',
-      checkout: 'lab-v0.3.3-testing3 (6ccfe070)',
+      checkout: 'lab-v0.3.3-testing6 (e60d54d19)',
       goldenBaseline: 'lab-v0.3.2 (7dcb1ee5)',
       primaryUrdfProfile: CORE_MATH.primary_active_profile_id,
+      commercialToolProfilesMm: [7, 10, 12, 15, 18],
+      hardClinicalOpeningCapMm: 40.0,
       coDesignProfiles: HARDWARE_PROFILES.map((p) => ({
         id: p.id,
         urdfProfileId: p.urdfProfileId,
@@ -274,24 +276,25 @@ export const ExecutiveHandout: React.FC<ExecutiveHandoutProps> = ({
         <article className="handout-page handout-page-break">
           <header className="handout-header">
             <div>
-              <div className="handout-kicker">DENTOBOT GLASS-BOX v4 · EXECUTIVE ENGINEERING SUMMARY</div>
+              <div className="handout-kicker">DENTOBOT GLASS-BOX v4 · TECHNICAL MATH &amp; KINEMATICS BRIEF</div>
               <h1 className="handout-title">
-                5 Servos on a Bench. 800,000 Lines of Verifiable Surgical Safety Beneath.
+                Verified Physical Accuracy Bounds &amp; Fail-Closed Surgical Robotics Architecture
               </h1>
               <div className="handout-subtitle">
-                Prepared for Prof. Nirav · Checkout <span className="mono">lab-v0.3.3-testing3 (6ccfe070)</span> ·
-                Profiles <span className="mono">v3.1 Frozen / Housing −3 mm / v3.2 Frustum</span>
+                Active PoC: <span className="mono">3D Slicer 5.10 + slicer_ros2</span> · Release{' '}
+                <span className="mono">lab-v0.3.3-testing6 (e60d54d19)</span> · Tools{' '}
+                <span className="mono">7 / 10 / 12 / 15 / 18 mm</span>
               </div>
             </div>
             <div className="handout-status-pill">
               <ShieldCheck size={14} />
-              <span>SIM-ONLY LOCK · allow_trajectory_execution: False</span>
+              <span>SIMBUS VERIFIED · STEP10B=False BUILD LOCK</span>
             </div>
           </header>
 
-          {/* Section 1: Iceberg Metrics */}
+          {/* Section 1: Verified Physical Bounds */}
           <section className="handout-section">
-            <h2 className="handout-h2">1. Verified Engineering &amp; Verification Scale (24 Jul – 10 Dec 2026)</h2>
+            <h2 className="handout-h2">1. Verified Physical Accuracy &amp; Safety Bounds (SimBus / Host)</h2>
             <div className="handout-metrics-grid">
               {ICEBERG_METRICS.map((m) => (
                 <div key={m.id} className="handout-metric-box">
@@ -307,64 +310,63 @@ export const ExecutiveHandout: React.FC<ExecutiveHandoutProps> = ({
             </div>
           </section>
 
-          {/* Section 2: 0.088 mm Safety Proof & Co-Design Loop */}
+          {/* Section 2: Fail-Closed Refusal & Non-Clinical Boundary */}
           <section className="handout-section">
             <h2 className="handout-h2">
-              2. The 0.088 mm Fail-Closed Safety Proof, W7.44 Study &amp; v3.2 Co-Design Loop
+              2. Fail-Closed Home-Pose Graze Proof &amp; Commercial Tool Profile Parity
             </h2>
             <div className="handout-two-col">
               <div className="handout-callout handout-callout-crimson">
-                <div className="handout-callout-title">Frozen Clinical Policy (40.0 mm Opening) — Honest Refusal</div>
+                <div className="handout-callout-title">Hard Clinical Opening Cap (40.0 mm) — FDI 31 Home Graze</div>
                 <p>
-                  Upgrading from idealized CAD v1 to honest URDF v3.1 (+18 actuator/transmission collision bodies) revealed
-                  a <strong>0.088 mm</strong> minimum clearance on <strong>FDI 31</strong> (a{' '}
-                  <strong>0.912 mm deficit</strong> below the immutable <strong>1.000 mm</strong> safety floor) between{' '}
-                  <span className="mono">pneumatic_spindle-Copy</span> and{' '}
-                  <span className="mono">dentobot_mouth_barrier_lip_slab</span>.
+                  In synthetic engineering benchmark <span className="mono">V31-STEP6-PASS-31-20261126T113115Z</span>,
+                  the v3.1 spindle housing <strong>grazed <span className="mono">lip_slab</span> by 0.088 mm</strong> at
+                  Home (16.2 mm standoff — 2 bisection steps into the lip tunnel; 0.912 mm clearance vs the immutable{' '}
+                  <strong>1.000 mm</strong> floor), while <strong>PE/EN/TG stayed +7.93 to +9.89 mm clear</strong>.
                 </p>
                 <ul>
                   <li>
-                    <strong>0 / 55</strong> trajectories survive at 40.0 mm (44 blocked at Home); <strong>0.00 mm</strong> drilled.
+                    Motion refused fail-closed (<strong>0.00 mm</strong> executed) rather than relaxing the 1.000 mm floor.
                   </li>
                   <li>
-                    Receipt <span className="mono">V31-STEP6-PASS-31-20261126T113115Z</span> keeps Accept &amp; Drill Preview locked.
+                    <strong>Synthetic engineering study only</strong> — zero clinical reachability claims (dentist trajectories pending).
                   </li>
                 </ul>
               </div>
 
               <div className="handout-callout handout-callout-emerald">
                 <div className="handout-callout-title">
-                  W7.44 Study (45.0 mm) &amp; v3.2 Frustum Co-Design (6.2→4.5 mm)
+                  5/5 Commercial Tool Profiles &amp; Post-Registration Drift Gate
                 </div>
                 <p>
-                  Keeping the immutable <strong>1.000 mm</strong> guard untouched, +5.0 mm TMJ opening (below the{' '}
-                  <strong>46.0 mm</strong> ceiling) unlocks <strong>52 survivors</strong> and specifies the{' '}
-                  <strong>v3.2 contra-angle frustum</strong> redesign:
+                  Immutable commercial tool catalogue covers <strong>7 / 10 / 12 / 15 / 18 mm</strong> profiles with{' '}
+                  <strong>&lt; 0.001 mm</strong> MoveIt2 <span className="mono">/compute_fk</span> parity (
+                  <span className="mono">&lt;= 7.7e-8 mm</span>) and ~5.5 s automated switching:
                 </p>
                 <ul>
                   <li>
-                    <strong>FDI 42:</strong> 28 survivors (1.791 mm) · <strong>FDI 34 / 44:</strong> 12 + 12 survivors (1.156 / 1.565 mm).
+                    <strong>Template DEFAULT OFF</strong> (<span className="mono">4A → 5C → 6</span>) + 3D opened-jaw fiducials (<strong>&lt;= 0.027 mm</strong>).
                   </li>
                   <li>
-                    <strong>v3.2 Frustum + 9 mm Burr:</strong> restores <strong>2.410 mm</strong> clearance on FDI 31 at locked 40.0 mm!
+                    <strong>Post-reg replanning:</strong> auto-refuses <strong>&gt; 1.00 mm</strong> implied-opening drift; 75/75 live stress pass (85 min).
                   </li>
                 </ul>
               </div>
             </div>
           </section>
 
-          {/* Section 3: 6-Tooth Parity Table */}
+          {/* Section 3: Synthetic Engineering Geometry Study */}
           <section className="handout-section">
             <h2 className="handout-h2">
-              3. Golden Case 6-Tooth Native-to-Host Parity Matrix (<span className="mono">0.000000 mm</span> Parity)
+              3. Synthetic Engineering Geometry Benchmarks (MoveIt2 FK &lt;= 7.7e-8 mm · Not Clinical Validation)
             </h2>
             <table className="handout-table">
               <thead>
                 <tr>
                   <th style={{ width: '13%' }}>FDI Tooth</th>
-                  <th style={{ width: '14%' }}>Burr / Lever</th>
-                  <th style={{ width: '36%' }}>Frozen 40.0 mm Clinical Outcome</th>
-                  <th style={{ width: '37%' }}>W7.44 45.0 mm Study / Redesign Evidence</th>
+                  <th style={{ width: '14%' }}>Tool / Lever</th>
+                  <th style={{ width: '36%' }}>40.0 mm Hard Cap (Synthetic Benchmark)</th>
+                  <th style={{ width: '37%' }}>Non-Clinical Diagnostic / Scope Note</th>
                 </tr>
               </thead>
               <tbody>
@@ -408,13 +410,13 @@ export const ExecutiveHandout: React.FC<ExecutiveHandoutProps> = ({
               </h1>
             </div>
             <div className="handout-status-pill">
-              <span>Q-W8-P3-ARCH-01 = AAA · Docker-Free</span>
+              <span>Active PoC: 3D Slicer 5.10 + ROS 2 · SimBus Verified</span>
             </div>
           </header>
 
           {/* Section 4: Architecture Summary */}
           <section className="handout-section">
-            <h2 className="handout-h2">4. Decoupled Multi-Process Safety Architecture</h2>
+            <h2 className="handout-h2">4. Active PoC Runtime vs Isolated Parallel Prototype Architecture</h2>
             <div className="handout-arch-grid">
               {ARCHITECTURE_NODES.map((node) => (
                 <div key={node.id} className="handout-arch-card">
@@ -441,7 +443,7 @@ export const ExecutiveHandout: React.FC<ExecutiveHandoutProps> = ({
           {/* Section 5: C0-C11 Commissioning Status */}
           <section className="handout-section">
             <h2 className="handout-h2">
-              5. Frozen C0–C11 Commissioning Ladder (SHA-256 Receipts ≤ 7 Days · Sim Strictly Isolated from Physical)
+              5. C0–C11 Commissioning Ladder (Software-Verified on SimBus · Physical Bench Commissioning Pending)
             </h2>
             <table className="handout-table handout-table-compact">
               <thead>
@@ -471,23 +473,22 @@ export const ExecutiveHandout: React.FC<ExecutiveHandoutProps> = ({
           <section className="handout-section" style={{ marginTop: 'auto' }}>
             <div className="handout-thesis-box">
               <div className="handout-kicker" style={{ color: '#0369a1', marginBottom: 3 }}>
-                CLOSING RESEARCH THESIS · DENTOBOT GLASS-BOX v4
+                VERIFICATION BOUNDARY · DENTOBOT GLASS-BOX v4
               </div>
               <div style={{ fontSize: 12.2, fontWeight: 700, color: '#0f172a', marginBottom: 3 }}>
-                “True medical robotics intelligence proves what is unsafe to 0.088 mm before a single actuator is energized.”
+                “Every kinematic, registration, swept-guard, and error-budget bound is interactively verifiable offline.”
               </div>
               <div style={{ fontSize: 9.0, color: '#334155', lineHeight: 1.42 }}>
-                Every mathematical claim — URDF v3.1/v3.2 5-DOF forward kinematics (0.00068 mm parity), Step 8A Dual-Jaw Kabsch
-                SVD + 10× Molar Root Misalignment &amp; Audit H-05 (+0.50 mm) TRE, Certified-Far AABB + C-02a swept-segment
-                bisection, W8.6 OAT Tornado + 2,000-sample Monte Carlo (seed 20261203), and 5-gate spindle interlocks — is
-                interactively verifiable offline inside DentoBot Glass-Box v4.
+                Scoped parity receipts: MoveIt2 /compute_fk &lt;= 7.7e-8 mm across 5/5 tool profiles (7–18 mm), C++ FCL
+                ~1e-14 mm, 3-PID reload 1.4e-14 mm. Software-verified on SimBus; physical bench commissioning &amp;
+                dentist-defined clinical trajectories remain explicitly pending (STEP10B=False locked in build).
               </div>
             </div>
           </section>
 
           <footer className="handout-footer">
             <span>DentoBot Glass-Box v4 · Page 2 of 2</span>
-            <span className="mono">Baseline: lab-v0.3.2 (7dcb1ee5) · Current: lab-v0.3.3-testing3 (6ccfe070)</span>
+            <span className="mono">Baseline: lab-v0.3.2 (7dcb1ee5) · Current: lab-v0.3.3-testing6 (e60d54d19)</span>
           </footer>
         </article>
       </div>

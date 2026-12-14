@@ -48,51 +48,51 @@ const DEFENSE_CARDS: readonly DefenseCardItem[] = [
     defense:
       'Between consecutive joint states (≤ 1.0° revolute / 0.5 mm prismatic), C-02a swept-segment bisection checks the triangle-inequality certificate d(a) + d(b) − T > 2 × 1.000 mm and recursively bisects up to depth 12 (1.0 mm tool / 2.0 mm housing spacing) whenever the bound is tight. Certified-far AABB bounds (≥ 10 mm) prune distant pairs with proof, sustaining 40.4 ms median latency (58.6 ms p95) and 342/342 checks with zero false refusals.',
     citationFile: 'guard_distance_completeness.hpp · guard_far_certificate.hpp',
-    citationMetric: 'GUARD-RESMOKE-03: 342/342 · p50 40.4 ms · 0 false refusals',
+    citationMetric: '342/342 checks · p50 40.4 ms · ~1e-14 mm FCL parity · 0 false refusals',
     proveAction: { type: 'lab', labId: 'collision', labScenario: 'grazing_deep', label: 'Lab 3 · Bisection Tree' }
   },
   {
     id: 'qa-03',
     number: '03',
     category: 'Safety & Guard',
-    question: 'Why did FDI 31 refuse at 40.0 mm — and how did that refusal inform hardware redesign?',
+    question: 'What actually happened on FDI 31 at 40.0 mm — and why is it NOT a clinical capability claim?',
     defense:
-      'At locked 40.0 mm TMJ opening, the C++ guard measured 0.088 mm minimum clearance between pneumatic_spindle-Copy and lip_slab (a 0.912 mm deficit below the immutable 1.000 mm floor) across 0/55 candidates, locking Accept & Drill Preview fail-closed with 0.00 mm drilled. That exact 3D diagnostic directly informed the W7.44 45.0 mm opening study (52 clean survivors), modular 9–11 mm burr presets, and the v3.2 tapered frustum handpiece (aerotor_stem 6.2 → 4.5 mm).',
+      'In receipt V31-STEP6-PASS-31-20261126T113115Z (a synthetic engineering geometry study), the v3.1 spindle grazed lip_slab by 0.088 mm at Home (16.2 mm standoff, 2 bisection steps into the lip tunnel; 0.912 mm clearance vs the immutable 1.000 mm floor), while PE/EN/TG stayed +7.93 to +9.89 mm clear. Because dentist-defined trajectories and clinical validation are pending, DentoBot makes zero clinical reachability claims on synthetic test paths.',
     citationFile: 'Receipt V31-STEP6-PASS-31-20261126T113115Z',
-    citationMetric: '0.088 mm min clearance (0.912 mm deficit) · 0/55 survivors · W7.44 unlocks 52',
-    proveAction: { type: '3d', presetId: 'fdi_31', camera: 'lipslab', label: '3D Stage · FDI 31 Refusal' }
+    citationMetric: '0.088 mm Home graze (PE/EN/TG +7.93..+9.89 mm) · Synthetic study only',
+    proveAction: { type: '3d', presetId: 'fdi_31', camera: 'lipslab', label: '3D Stage · FDI 31 Home Graze' }
   },
   {
     id: 'qa-04',
     number: '04',
     category: 'Kinematics & Math',
-    question: 'What happens if a single fiducial probe slips during Step 8 tactile registration?',
+    question: 'What stops a slipped fiducial or unmeasured jaw-opening drift from corrupting Step 8 registration?',
     defense:
-      'Step 8 requires ≥ 5 per-jaw 1.0 mm composite spheres (U#/L#), solves Proper Rigid Kabsch SVD (det = +1, no scale or reflection), and surfaces Leave-One-Out (LOO) outlier residuals alongside Fitzpatrick–West analytical TRE (FRE ≤ 0.75 mm, single residual ≤ 1.5 mm, bias-inclusive TRE ≤ 1.00 mm including +0.50 mm surface contact bias). Auto-dropping an outlier is explicitly forbidden (auto_drop_permitted: false), requiring a clean re-touch before the SHA-256 receipt is re-solved to 1e-6 mm on reload.',
+      'Step 8A requires ≥ 5 per-jaw 1.0 mm composite spheres (U#/L#) with authoritative 3D opened-jaw picking (<= 0.027 mm) and Template DEFAULT OFF (4A → 5C → 6). It solves Proper Rigid Kabsch SVD (det = +1), flags Leave-One-Out outliers (auto-drop forbidden), enforces FRE ≤ 0.75 mm and bias-inclusive TRE ≤ 1.00 mm (+0.50 mm contact bias), and post-registration replanning automatically refuses > 1.00 mm implied-opening drift.',
     citationFile: 'dentobot_workflow/step8_registration_core.py',
-    citationMetric: 'FRE ≤ 0.75 mm · TRE ≤ 1.00 mm · +0.50 mm contact bias',
-    proveAction: { type: 'lab', labId: 'kabsch', labScenario: 'slipped_outlier', label: 'Lab 2 · Kabsch & LOO' }
+    citationMetric: 'FRE ≤ 0.75 mm · TRE ≤ 1.00 mm · Auto-refuse > 1.00 mm opening drift',
+    proveAction: { type: 'lab', labId: 'kabsch', labScenario: 'slipped_outlier', label: 'Lab 2 · Kabsch & Drift Gate' }
   },
   {
     id: 'qa-05',
     number: '05',
     category: 'Hardware & Arch',
-    question: 'Why drop Docker for a native ROS 2 supervisor and a zero-ROS SlicerCAT UI?',
+    question: 'What is the active PoC runtime vs the standalone DentoStudio prototype?',
     defense:
-      'Docker plus WSLg GPU pass-through introduced opaque rendering stalls and container restart drift, so DentoBot isolates DentoStudio (whose CMakeLists refuses to configure if SlicerROS2 is bundled) from a native ROS 2 Jazzy supervisor over loopback 127.0.0.1:47811 (0.5 s heartbeat / 2.0 s drop, zero command synthesis). If collision_guard exits or fails health checks, the supervisor permanently latches DEGRADED_GUARD_DOWN until full restart, and planners refuse unless the status file is READY and ≤ 5.0 s fresh.',
+      'The active PoC runs directly on 3D Slicer 5.10 + slicer_ros2 (verified in a 75/75 live-guarded 85-minute automated stress run with 0 restarts and flat 0.46 s median export). Standalone DentoStudio (SlicerCAT + :47811 zero-synthesis loopback relay) is a strictly isolated parallel prototype gated for post-PoC adoption only after head-to-head comparison studies. If collision_guard exits, the native supervisor permanently latches DEGRADED_GUARD_DOWN until full restart.',
     citationFile: 'tools/native_backend/dentobot_backend_supervisor.py',
-    citationMetric: 'Q-W8-P3-ARCH-01 = AAA · 9 bridged ROS 2 topics · :47811',
+    citationMetric: 'Active PoC: 3D Slicer 5.10 + ROS 2 · DentoStudio: Isolated Prototype',
     proveAction: { type: 'lab', labId: 'safety', labScenario: 'guard_down', label: 'Lab 5 · Guard Latch' }
   },
   {
     id: 'qa-06',
     number: '06',
     category: 'Hardware & Arch',
-    question: 'How is physical hardware strictly quarantined during software verification?',
+    question: 'How is physical hardware strictly quarantined while software & SimBus verification run?',
     defense:
-      'In the testing checkout, allow_trajectory_execution is hard-locked False, HardwareBackend is an unconstructible refusal stub, and read_servo_bus.py allows only PING (0x01) and READ (0x02) opcodes on the 5× Feetech STS3215 bus (IDs 2–6, FW 3.9, 12.2–12.3 V). Simulation is fenced inside /dentobot_hw_sim (ROS domains 0 & 73 forbidden), Step 10 never trusts Step 9 sim receipts, and C0–C11 commissioning already caught a real ID 2 vs ID 4 EEPROM mismatch (D6) with torque OFF.',
+      'C0–C11 commissioning is software-verified on SimBus while physical bench commissioning remains pending with STEP10B=False locked in build. The unified realbus driver supports read-only OBSERVE (PING 0x01 + READ 0x02 only), single-axis proof, quantization-aware encoder-jitter tolerance, 50 Hz <= 0.50 mm TCP tube tracking, and a 15–20 Hz async FCL guard. Read-only bus telemetry already caught a physical ID 2 vs ID 4 EEPROM mismatch with torque OFF.',
     citationFile: 'hardware_control/commissioning/spec/STAGE-GATES.md',
-    citationMetric: 'C0–C11 gates · ≤ 7d receipt age · C6/C9/C10/C11 power expiry',
+    citationMetric: 'SimBus verified · STEP10B=False build lock · Physical bench pending',
     proveAction: { type: 'act', actIndex: 4, commCode: 'C2', label: 'Act 5 · C0–C11 (C2 Audit)' }
   },
   {
@@ -101,32 +101,32 @@ const DEFENSE_CARDS: readonly DefenseCardItem[] = [
     category: 'Kinematics & Math',
     question: 'What is the worst-case tip error budget under cutting load and servo backlash?',
     defense:
-      'The W8.6 error budget combines exact 32-corner Jacobian enumeration over all 5 joint backlash half-bands (±0.15° revolute, ±0.05 mm prismatic), Euler–Bernoulli beam flexion (F·L³ / 3EI at 3.0 N load, EI = 1.5e7 N·mm²), headmount slip (±0.10 mm, ±0.08°), and 2,000-sample Monte Carlo clearance erosion (tip_pos + L_burr·sin θ). Runtime execution uses a 50 Hz Fritsch–Carlson monotone cubic Hermite spline, proving zero overshoot past the planned canal apex.',
+      'The hardware-error propagation model combines exact 32-corner Jacobian enumeration over all 5 joint backlash half-bands (±0.15° revolute, ±0.05 mm prismatic), Euler–Bernoulli beam flexion (F·L³ / 3EI at 3.0 N load, EI = 1.5e7 N·mm²), headmount slip (±0.10 mm, ±0.08°), and 2,000-sample Monte Carlo clearance erosion (tip_pos + L_burr·sin θ). Runtime execution uses a 50 Hz Fritsch–Carlson monotone cubic Hermite spline with zero overshoot.',
     citationFile: 'dentobot_planning/error_budget/simulator.py · safety.py',
     citationMetric: '32-corner Jacobian · 2,000 MC samples · 50 Hz monotone spline',
-    proveAction: { type: 'lab', labId: 'trajectory', label: 'Lab 4 · W8.6 Budget' }
+    proveAction: { type: 'lab', labId: 'trajectory', label: 'Lab 4 · Monte Carlo Budget' }
   },
   {
     id: 'qa-08',
     number: '08',
     category: 'Kinematics & Math',
-    question: 'How do you guarantee 5-DOF URDF kinematics parity and valid SE(3) transforms?',
+    question: 'How do you guarantee 5-DOF URDF kinematics parity across all 5 commercial tool profiles?',
     defense:
-      'DentoBot v3.1 chains 9 exact URDF transforms across the forehead-mounted R-P-P-R-R mechanism (30 links, 18 active actuator collision bodies) from base_link to dentobot_drill_tcp with 0.000678 mm max FK parity across all 7 clinical poses. Every solved transform passes SE(3) orthogonality (1e-9), determinant (+1 ± 1e-9), and Audit H-04 (refusing nominal offsets on burr tips) before entering MoveIt or Step 8.',
+      'DentoBot v3.1 chains 9 exact URDF transforms across the forehead-mounted R-P-P-R-R mechanism (30 links, 18 active actuator collision bodies) from base_link to dentobot_drill_tcp across all 5 commercial tool profiles (7 / 10 / 12 / 15 / 18 mm) with <= 7.7e-8 mm MoveIt2 /compute_fk parity (< 0.001 mm bound) and ~5.5 s automated multi-profile switching. Every transform passes SE(3) orthogonality (1e-9) and determinant (+1 ± 1e-9) checks.',
     citationFile: 'dentobot_v3_actuators.urdf · coreMath.json',
-    citationMetric: '0.000678 mm FK parity · se3_det_tol = 1e-9 · Audit H-04',
+    citationMetric: '5/5 tools (7–18 mm) · MoveIt2 FK <= 7.7e-8 mm · se3_det_tol = 1e-9',
     proveAction: { type: 'lab', labId: 'kinematics', label: 'Lab 1 · 5-DOF FK' }
   },
   {
     id: 'qa-09',
     number: '09',
     category: 'Safety & Guard',
-    question: 'Why keep clinical jaw opening locked at 40.0 mm if 45.0 mm unlocks 52 survivors?',
+    question: 'Why is 40.0 mm enforced as the hard clinical opening cap?',
     defense:
-      'Locking default clinical opening at 40.0 mm (with a 46.0 mm hard production ceiling) protects patient TMJ comfort rather than papering over tight handpiece geometry with extreme jaw stretch. The W7.44 45.0 mm run stays strictly offline advisor evidence — proving FDI 42 (28 survivors, 1.791 mm), FDI 34 (12 survivors, 1.156 mm), and FDI 44 (12 survivors, 1.565 mm) clear cleanly once lip-slab headroom is restored.',
+      'Step 3 is the sole opening authority and enforces 40.0 mm as the hard clinical interincisal opening cap to protect patient TMJ comfort rather than stretching aperture around tight geometry. Any > 40.0 mm exploration is strictly a non-clinical sensitivity diagnostic, never a valid clinical setting.',
     citationFile: 'dentobot_workflow/cbct_opening_policy.py',
-    citationMetric: 'Locked 40.0 mm · Ceiling 46.0 mm · W7.44 Study: 52 survivors',
-    proveAction: { type: '3d', presetId: 'w744_unlock', camera: 'oral', label: '3D Stage · W7.44 45 mm' }
+    citationMetric: 'Hard Clinical Cap = 40.0 mm · > 40 mm strictly non-clinical diagnostic',
+    proveAction: { type: '3d', presetId: 'fdi_31', camera: 'oral', label: '3D Stage · 40.0 mm Cap' }
   },
   {
     id: 'qa-10',
@@ -265,7 +265,7 @@ export const DefenseDeckModal: React.FC<DefenseDeckModalProps> = ({ onClose, onP
               type="text"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Filter Q&As (e.g., 0.088, Kabsch, Docker, W8.6)..."
+              placeholder="Filter Q&As (e.g., 0.088, Kabsch, drift, tools, Slicer)..."
               className="defense-search-input"
               aria-label="Filter Defense Q&As"
             />

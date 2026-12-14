@@ -67,11 +67,11 @@ export const Navbar: React.FC<NavbarProps> = ({
               DentoBot Glass-Box
             </span>
             <span className="status-badge cyan" style={{ padding: '2px 8px', fontSize: 10 }}>
-              v4 · SIM-ONLY
+              LAB COMPANION · SIMBUS
             </span>
           </div>
           <div className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 1 }}>
-            5-DOF R-P-P-R-R · 1.000 mm Immutable Floor
+            5-DOF URDF v3.1 · 5 Tools (7–18 mm) · 1.000 mm Floor
           </div>
         </div>
       </div>
@@ -98,22 +98,22 @@ export const Navbar: React.FC<NavbarProps> = ({
           <button
             type="button"
             role="tab"
-            aria-selected={mode === 'keynote'}
-            className={`mode-btn ${mode === 'keynote' ? 'active' : ''}`}
-            onClick={() => onModeChange('keynote')}
-          >
-            <Presentation size={14} />
-            Keynote Showcase
-          </button>
-          <button
-            type="button"
-            role="tab"
             aria-selected={mode === 'labs'}
             className={`mode-btn ${mode === 'labs' ? 'active' : ''}`}
             onClick={() => onModeChange('labs')}
           >
             <FlaskConical size={14} />
-            Explorable Lab
+            Lab Companion
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={mode === 'keynote'}
+            className={`mode-btn ${mode === 'keynote' ? 'active' : ''}`}
+            onClick={() => onModeChange('keynote')}
+          >
+            <Presentation size={14} />
+            Full Overview
           </button>
         </div>
 

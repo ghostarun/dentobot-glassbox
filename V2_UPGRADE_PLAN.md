@@ -1,6 +1,6 @@
 # DentoBot Glass-Box v2 — Visual, Architectural & Performance Upgrade Plan
 
-**Target Workspace:** `C:\Users\tarun\.t3\projects\x1-local-repair\dentobot-glassbox\`  
+**Target Workspace:** `dentobot-glassbox/`  
 **Baseline Audited:** v1.0.0 (`dist/assets/index-*.js` = **906.69 kB** single chunk / **246.97 kB** gzip; `index-*.css` = **11.72 kB**)  
 **Verified Invariants Preserved:** `0.0007 mm` URDF v3.1 FK parity, 1:1 Lab→3D preset mapping across all 7 Lab 1 poses, `0` Three.js BufferGeometry warnings, full WebGL GPU disposal on unmount, keyboard modifier guards.
 

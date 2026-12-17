@@ -56,3 +56,44 @@ Switch to **Explorable Labs** from the top navigation bar (or Act 6 CTA) to veri
 
 - **Pre-flight check (2 min before presenting):** Run `.\start-dentobot-glassbox.ps1`, press `3` to verify WebGL 3D rendering at full framerate, and toggle `P` once to confirm speaker notes readability on your presenter screen.
 - **Handling tough technical Q&A:** Every Act's `P` drawer includes a pre-prepared **Prof. Nirav Q&A** card with exact verified numbers and file/test citations. For math questions, jump straight into the corresponding Explorable Lab and perturb a parameter live.
+
+---
+
+## Folder Structure
+
+```text
+dentobot-glassbox/
+├── src/
+│   ├── components/         # 3D Three.js RobotScene3D, KeynoteMode, DefenseDeckModal & ExecutiveHandout
+│   ├── labs/               # 5 Explorable Math Labs, W8.6 2,000-sample Monte Carlo & Tornado SVG
+│   ├── data/               # coreMath.json, v3.1 URDF kinematics & WCAG AAA themes
+│   └── styles/             # Semantic theme variables (Surgical Ivory & Blueprint Vellum)
+├── scripts/
+│   ├── build-portable.mjs  # Builds standalone offline single-file HTML defense deck
+│   └── verify-sim-accuracy.mjs # Numerical verification against coreMath.json invariants
+├── docs/patches/           # Per-release patch logs
+├── CHANGELOG.md
+└── LICENSE
+```
+
+## Setup, Verification & Portable Build (Windows PowerShell 5.1)
+
+Requires **Node.js 20+**.
+
+```powershell
+# Install dependencies & build
+npm install
+npm run build
+
+# Run numerical simulation verification
+node .\scripts\verify-sim-accuracy.mjs
+
+# Build standalone single-file offline HTML defense deck (dist-portable/)
+node .\scripts\build-portable.mjs
+```
+
+> **Zero-Install Offline Preview:** Download `DentoBot-GlassBox-v4-Portable.html` from [**GitHub Releases**](https://github.com/ghostarun/dentobot-glassbox/releases/latest) and open it directly in any modern browser.
+
+## Changelog & License
+- **Changelog:** [CHANGELOG.md](./CHANGELOG.md) · [docs/patches/README.md](./docs/patches/README.md)
+- **License:** [MIT License](./LICENSE)
